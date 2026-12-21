@@ -9,7 +9,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function eventually(check){for(let n=0;n<180;n++){if(await check())return;await delay(25)}throw Error('Timed out')}
 function client(storage=new Map(),search=''){
  const nodes=new Map(),prompts=[],listeners={};let disconnected=false;
- function node(id){if(!nodes.has(id))nodes.set(id,{id,value:'',checked:false,innerHTML:'',textContent:'',open:false,classList:{add(){},remove(){},toggle(){}},querySelector(){return null},setAttribute(k,v){this[k]=v}});return nodes.get(id)}
+ function classes(){const c=new Set();return {add(...x){x.forEach(v=>c.add(v))},remove(...x){x.forEach(v=>c.delete(v))},toggle(v,f){const on=f===undefined?!c.has(v):!!f;on?c.add(v):c.delete(v);return on},contains(v){return c.has(v)}}}
+ function node(id){if(!nodes.has(id))nodes.set(id,{id,value:'',checked:false,innerHTML:'',textContent:'',open:false,classList:classes(),querySelector(){return null},setAttribute(k,v){this[k]=v}});return nodes.get(id)}
  const context={document:{getElementById:node,activeElement:null,hidden:false,addEventListener(k,fn){listeners[k]=fn}},window:{addEventListener(k,fn){listeners[k]=fn}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{hostname:'127.0.0.1',port:String(port),origin:base,search},crypto,Uint8Array,URLSearchParams,AbortController,fetch:(url,opts)=>disconnected?Promise.reject(new Error('offline')):fetch(base+url,opts),setTimeout:(fn,ms)=>{const t=setTimeout(fn,ms);t.unref();return t},clearTimeout,setInterval:()=>0,confirm:()=>true,prompt:()=>prompts.shift()??null,console};
  vm.createContext(context);vm.runInContext(script,context);
  const read=()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)||'null');
@@ -93,6 +94,12 @@ function sharedViewer(tableScript){
   await a.run("$('tabletoggle').onclick()");assert.equal(a.node('top').innerHTML,'');
   { const t=actor(),l=t.read().legal,me=t.read().players[t.read().me];assert(t.node('actionpanel').innerHTML.includes(l.due?'To call, throw '+l.due+'.':'Nothing to call'));
     if(l.raiseAllowed&&l.maxRaise>=l.fullMin)assert(t.node('actionpanel').innerHTML.includes('at least '+(l.minRaise-me.bet))); }
+  // V7.1: play screen during the hand, Menu escape hatch, two-tap Fold beside the cards.
+  for(const c of clients)assert(c.node('game').classList.contains('focus'));
+  await a.run("$('menubtn').onclick()");assert(!a.node('game').classList.contains('focus'));assert.equal(a.node('menubtn').textContent,'Back to game');
+  await a.run("$('menubtn').onclick()");assert(a.node('game').classList.contains('focus'));
+  { const t=actor(),o=clients.find(c=>c!==t),rev=h.read().revision;assert(!t.node('foldnear').disabled);assert(o.node('foldnear').disabled);
+    await t.run("$('foldnear').onclick()");assert.equal(t.node('foldnear').textContent,'Tap again to fold');await all();assert.equal(h.read().revision,rev);await t.run('disarmFold()');assert.equal(t.node('foldnear').textContent,'Fold'); }
   await a.run("beginPeek()");a.visibility(true);assert(a.node('privatecards').innerHTML.includes('card back'));a.visibility(false);await all();
   await h.run("$('displaytoggle').onclick()");await all();assert(!a.read().settings.sharedTable);assert(a.node('top').innerHTML.includes('seat'));
   await a.run('setRaise(99999999)');assert.equal(+a.node('raiseAmount').value,a.read().legal.maxRaise);
@@ -124,6 +131,12 @@ function sharedViewer(tableScript){
   let moves=0;while(h.read().phase!=='done'){a=actor();let label=a.buttons().find(b=>b.text==='Check'||b.text.startsWith('Call ')).text;await a.click(label);await all();assert(++moves<100)}
   viewer.setOffline(false);shared=await viewer.poll();assert.equal(shared.phase,'done');assert.equal(shared.board.length,5);assert(viewer.node('turn-title').textContent.startsWith('Winner'));assert(!viewer.node('event').innerHTML.includes('new-action'));
   assert.equal(shared.players.length,6);assert(shared.players.some(p=>p.shownCards.length===2));assert.equal(h.read().players.reduce((v,p)=>v+p.stack,0),12750);assert(h.node('turntitle').textContent.startsWith('Winner'));assert(h.node('eventline').innerHTML.includes('Last:'));assert(h.read().actionEvents.length>0);
+  // V7.1: the hand is over, so every phone leaves the play screen; the next dealer is told to deal.
+  { const nd=h.read().nextDealer,dealerName=h.read().players[nd].name;assert(Number.isInteger(nd));
+    for(const c of clients){const html=c.node('actionpanel').innerHTML;assert(!c.node('game').classList.contains('focus'));assert.equal(c.read().nextDealer,nd);
+      if(c.read().me===nd){assert(html.includes("You're the dealer"));assert(c.buttons().some(b=>b.text==='Deal the cards'));assert(c.read().canDeal)}
+      else if(c.read().host)assert(html.includes(dealerName+' deals next'));
+      else{assert(html.includes('Waiting for '+dealerName+' to deal.'));assert(!c.read().canDeal)}} }
   // Voluntary leave / saved return, including real UI state and localStorage.
   await clients[5].click('Sit out next hand');await all();assert(clients[5].read().players[clients[5].read().me].sitting);await clients[5].click('Return to table');await all();assert(!clients[5].read().players[clients[5].read().me].sitting);
   let c=clients[2],p=c.read().players[c.read().me],balance=p.stack;await c.click('Leave table');await all();assert.equal(c.read().me,null);assert.equal(h.read().departed[0].stack,balance);
@@ -146,7 +159,7 @@ function sharedViewer(tableScript){
   h.node('mode').value='standard';h.node('settingsform').onsubmit({preventDefault(){}});await all();assert.equal(h.read().settings.mode,'standard');await h.click('Start game');await all();assert.equal(actor().read().legal.minRaise,40);for(const c of clients){assert.equal(c.node('cardtoggle').textContent,'Show cards')}await actor().click('All in');await all();assert(h.read().actionEvents.at(-1).allIn);assert(h.node('allinflash').innerHTML.includes('ALL IN'));await actor().click('Fold');await all();
   await h.click('Request reset (unanimous)');await all();for(const c of clients){if(c===h)continue;await c.click('Approve reset');await all()}
   assert.equal(h.read().phase,'lobby');assert.equal(h.read().session,3);assert(h.read().players.every(p=>p.stack===2000));
-  console.log('PASS browser-script end-to-end: six clients, configuration, chips and confirmations, both raises, offline/reconnect, reset votes, full hand, leave/return, kick/restore, late join, rebuy, refresh, host transfer, previous ledger, resets, turn labels, action announcements, privacy toggle and auto-cover, winner announcement, seven-device shared display, handheld toggle, public-only snapshot, read-only permission and reconnect, host-enforced shared display, QR prefill, hold-to-peek cancellation, raise bounds and all-in splash, FX scripts served, opt-in table on phone, call/raise guidance.');
+  console.log('PASS browser-script end-to-end: six clients, configuration, chips and confirmations, both raises, offline/reconnect, reset votes, full hand, leave/return, kick/restore, late join, rebuy, refresh, host transfer, previous ledger, resets, turn labels, action announcements, privacy toggle and auto-cover, winner announcement, seven-device shared display, handheld toggle, public-only snapshot, read-only permission and reconnect, host-enforced shared display, QR prefill, hold-to-peek cancellation, raise bounds and all-in splash, FX scripts served, opt-in table on phone, call/raise guidance, play screen and menu, fold beside the cards, next-dealer prompt.');
  }catch(e){console.error(e);process.exitCode=1}
  finally{server.kill();fs.rmSync(dir,{recursive:true,force:true})}
 })();

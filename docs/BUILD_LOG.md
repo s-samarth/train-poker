@@ -91,3 +91,13 @@ Android refuses an APK signed with a different key than the installed one, so
 v7 (CI key) cannot replace v6 (a local debug key that is not in the repo).
 **Fix:** players uninstall v6 once; release signing now comes from repository
 secrets so later releases update in place (DEVELOPMENT.md, Releasing).
+
+## 2026-12-21: v7.1 play/results screens and dealer deals
+
+- Phone play screen and results screen, Fold and peek controls above the
+  cards, next dealer may deal (D17, D18), larger names on the iPad.
+
+### FM#13: the browser-test fake DOM ignored CSS classes
+Its `classList` methods were no-ops, so a test could not see which screen was
+showing. **Fix:** the fake `classList` now records classes (`contains` works).
+Code under test must not rely on it for layout; it only proves the class flips.

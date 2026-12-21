@@ -198,6 +198,23 @@ class Engine(unittest.TestCase):
         self.assertEqual(sum(p['stack'] for p in t.players),total)
         moved=t.dealer;t.start(k[0]);self.assertEqual(t.dealer,(moved+1)%4)
 
+    def test_next_dealer_may_deal(self):
+        t,k=make_table(4);snap=t.snapshot(k[1])
+        self.assertIsNone(snap['nextDealer']);self.assertTrue(t.snapshot(k[0])['canDeal']);self.assertFalse(snap['canDeal'])
+        with self.assertRaises(ValueError):t.prepare_start(k[1])  # the first dealer is drawn; only the host deals
+        t.prepare_start(k[0]);self.assertIsNone(t.snapshot(k[0])['nextDealer'])
+        for hand in range(6):
+            done(t);nxt=(t.dealer+1)%4;tok=t.players[nxt]['token']
+            self.assertEqual(t.upcoming_dealer(),nxt)
+            for key in k:
+                s=t.snapshot(key);self.assertEqual(s['nextDealer'],nxt);self.assertEqual(s['canDeal'],key in (tok,k[0]))
+            other=next(x for x in k if x not in (tok,k[0]))
+            with self.assertRaises(ValueError):t.prepare_start(other)
+            total=sum(p['stack'] for p in t.players)
+            t.prepare_start(tok if hand%2==0 else k[0]);self.assertEqual(t.dealer,nxt)
+            self.assertEqual(sum(p['stack']+p['bet'] for p in t.players),total)
+            with self.assertRaises(ValueError):t.start(tok)
+
     def test_public_action_events(self):
         t,k=make_table(4,'casual');t.start(k[0]);i=t.turn
         before=t.event_seq

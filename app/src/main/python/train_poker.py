@@ -433,8 +433,21 @@ class Table:
             i=self.idx(token)
         self.host=self.players[i]['token'];self.say(self.players[i]['name']+' is now host');self.touch()
 
+    def eligible(self):
+        return [i for i,p in enumerate(self.players) if p['stack']>0 and not p.get('sitting')]
+    def upcoming_dealer(self,eligible=None):
+        # Who gets the button if a hand starts now; None for the first hand (drawn at random).
+        eligible=self.eligible() if eligible is None else eligible
+        if self.handnum==0 or len(eligible)<2:return None
+        if len(eligible)==2 and any(self.players[i]['token']==self.bb_token for i in eligible):return next(i for i in eligible if self.players[i]['token']==self.bb_token)
+        return self.cycle(self.dealer,eligible)
+    def may_deal(self,token):
+        # The host can always deal; after the first hand the player who will hold the button may deal too.
+        if token==self.host:return True
+        nxt=self.upcoming_dealer()
+        return nxt is not None and self.players[nxt]['token']==token
     def prepare_start(self,token,now=None):
-        if token!=self.host or self.phase not in ('lobby','done'):raise ValueError('Only the host can deal between hands.')
+        if self.phase not in ('lobby','done') or not self.may_deal(token):raise ValueError('Only the host or the next dealer can deal between hands.')
         now=time.time() if now is None else now
         for p in self.players:
             if p['stack']<=0 or p['sitting']:continue
@@ -496,9 +509,9 @@ class Table:
     def pay(self,p,amt):
         amt=min(amt,p['stack']);p['stack']-=amt;p['bet']+=amt;p['total']+=amt
     def start(self,token):
-        if token!=self.host:raise ValueError('Only the host can start a hand.')
+        if not self.may_deal(token):raise ValueError('Only the host or the next dealer can start a hand.')
         if self.phase not in ('lobby','done'):raise ValueError('The hand is in progress.')
-        eligible=[i for i,p in enumerate(self.players) if p['stack']>0 and not p.get('sitting')]
+        eligible=self.eligible();upcoming=self.upcoming_dealer(eligible)
         if len(eligible)<2:raise ValueError('Need at least two players with chips.')
         if any(self.players[i].get('ack',0)<self.balance_epoch for i in eligible):raise ValueError('All participating players must acknowledge the updated chip balances.')
         self.handnum+=1;self.action_events=[];self.phase='preflop';self.board=[];self.result=[];self.finalpot=0;self.deadline=0;self.paused_at=0;self.voided=False;self.reset_vote=None
@@ -508,9 +521,7 @@ class Table:
         for p in self.players:
             if p.get('sitting') and p['stack']>0:p['missed']=True
             p.update(cards=[],folded=False,bet=0,total=0,acted=False,at=0,action='')
-        if self.handnum==1:self.dealer=secrets.choice(eligible)
-        elif len(eligible)==2 and any(self.players[i]['token']==self.bb_token for i in eligible):self.dealer=next(i for i in eligible if self.players[i]['token']==self.bb_token)
-        else:self.dealer=self.cycle(self.dealer,eligible)
+        self.dealer=secrets.choice(eligible) if upcoming is None else upcoming
         order=[(self.dealer+j)%len(self.players) for j in range(1,len(self.players)+1) if (self.dealer+j)%len(self.players) in eligible]
         for _ in range(2):
             for i in order:self.players[i]['cards'].append(self.deck.pop())
@@ -631,7 +642,9 @@ class Table:
         if me is not None and self.turn==me and not self.paused_at:
             p=self.players[me];due=max(0,self.target(me)-p['bet']);mx=p['bet']+p['stack'];allowed=self.raise_allowed(me)
             legal=dict(due=min(due,p['stack']),raiseAllowed=allowed,minRaise=min(self.current+self.minimum_increment(),mx),fullMin=self.current+self.minimum_increment(),maxRaise=mx,allin=(mx<=self.target(me) or allowed))
-        return dict(actionEvents=self.action_events if me is not None else [],players=public,me=me,host=token==self.host and bool(token),code=self.code if me is not None else '',recovery=self.players[me].get('recovery','') if me is not None else '',phase=self.phase,hand=self.handnum,board=self.board,turn=self.turn,pot=self.finalpot if self.phase=='done' else sum(p['total'] for p in self.players),result=self.result,logs=self.logs,history=self.history if me is not None else [],legal=legal,revision=self.dirty,settings=self.settings,sb=self.sb,bb=self.bb,deadline=self.deadline,now=time.time(),session=self.session,paused=bool(self.paused_at),voided=self.voided,previous=self.previous if me is not None else [],retired=self.retired+[self.score_row(p) for p in self.departed] if me is not None else [],departed=[dict(name=p['name'],stack=p['stack'],kicked=p.get('kicked',False)) for p in self.departed] if me is not None else [],departedStatus=next(('kicked' if p.get('kicked') else 'left' for p in self.departed if p['token']==token),''),adjustments=self.adjustments if me is not None else [],balanceEpoch=self.balance_epoch,pending=sum(p['stack']>0 and not p.get('sitting') and p.get('ack',0)<self.balance_epoch for p in self.players),hostAway=time.time()-SEEN.get(self.host,0)>=AWAY_GRACE,resetVote=dict(yes=len(self.reset_vote['yes']),total=len(self.players),mine=token in self.reset_vote['yes'],expires=self.reset_vote['expires']) if me is not None and self.reset_vote else None)
+        between=self.phase in ('lobby','done')
+        nxt=self.upcoming_dealer() if between and me is not None else None
+        return dict(nextDealer=nxt,canDeal=bool(between and me is not None and self.may_deal(token)),actionEvents=self.action_events if me is not None else [],players=public,me=me,host=token==self.host and bool(token),code=self.code if me is not None else '',recovery=self.players[me].get('recovery','') if me is not None else '',phase=self.phase,hand=self.handnum,board=self.board,turn=self.turn,pot=self.finalpot if self.phase=='done' else sum(p['total'] for p in self.players),result=self.result,logs=self.logs,history=self.history if me is not None else [],legal=legal,revision=self.dirty,settings=self.settings,sb=self.sb,bb=self.bb,deadline=self.deadline,now=time.time(),session=self.session,paused=bool(self.paused_at),voided=self.voided,previous=self.previous if me is not None else [],retired=self.retired+[self.score_row(p) for p in self.departed] if me is not None else [],departed=[dict(name=p['name'],stack=p['stack'],kicked=p.get('kicked',False)) for p in self.departed] if me is not None else [],departedStatus=next(('kicked' if p.get('kicked') else 'left' for p in self.departed if p['token']==token),''),adjustments=self.adjustments if me is not None else [],balanceEpoch=self.balance_epoch,pending=sum(p['stack']>0 and not p.get('sitting') and p.get('ack',0)<self.balance_epoch for p in self.players),hostAway=time.time()-SEEN.get(self.host,0)>=AWAY_GRACE,resetVote=dict(yes=len(self.reset_vote['yes']),total=len(self.players),mine=token in self.reset_vote['yes'],expires=self.reset_vote['expires']) if me is not None and self.reset_vote else None)
 
     def table_snapshot(self):
         # Read-only public board. Deliberately never includes hole cards
@@ -711,29 +724,42 @@ main{padding-top:10px}header{margin-bottom:8px}header small{letter-spacing:1px}
 .seat.recent .cards{transition:opacity .2s}.seat.folded.recent .cards{animation:fold-away .35s ease both}@keyframes fold-away{from{opacity:1;transform:translateY(0)}to{opacity:.4;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){#allinflash.flash{display:none}.flying-chip,.seat.folded.recent .cards{animation:none!important}}
 /* V7: hand-held cards and chips (fx). */
-.fxhand{padding:8px}.fxhand canvas{display:block;width:100%;height:430px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:22px}
+.fxhand{padding:8px}.fxhand canvas{display:block;width:100%;height:400px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:22px}
 .fxguide{font-size:14px;line-height:1.4;color:#d8e6da;margin:8px 4px;min-height:20px}.fxguide.mine{color:var(--gold);font-weight:750}
 .fxbar{display:flex;gap:6px}.fxbar input{flex:1}.fxbar button{min-width:84px}.fxpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fxpills button{flex:1;min-height:40px;font-size:13px;padding:6px}
-.fx-on #privatecards{display:none}.guide{color:var(--gold);font-size:14px;line-height:1.4;margin:4px 0 2px}
+.fx-on #privatecards{display:none}
+/* V7.1: play screen during a hand; everything else comes back between hands or via Menu. */
+#menubtn{display:none;min-height:34px;padding:5px 12px;font-size:13px}.inhand #menubtn{display:inline-block}
+#game.focus .extra,#game.focus .view-switch,#game.fx-on.focus #privatehand{display:none!important}
+.cardrow{display:flex;gap:6px;margin:0 0 8px}.cardrow button{flex:1;min-height:46px;font-size:14px;padding:8px 6px}.cardrow #peekbutton{flex:1.6}
+#game.focus{padding-bottom:96px}
+#game.focus #fxcardrow{position:fixed;left:0;right:0;bottom:0;z-index:12;margin:0;padding:10px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:#0d1713f2;border-top:1px solid #4b6e5b;box-shadow:0 -8px 24px #0009;align-items:stretch}
+#game.focus #fxcardrow button{min-height:64px;border-radius:16px}
+#fxcardrow #peekbutton{order:2;flex:2.2;background:var(--gold);color:#2b1f05;font-weight:900;font-size:17px;box-shadow:0 0 0 2px #ffe3a3,0 4px 16px #ffcb6966}#fxcardrow #peekbutton:active{background:#ffe3a3;transform:scale(.98)}
+#fxcardrow #cardtoggle{order:1;flex:1;font-size:13px}#fxcardrow #foldnear{order:3;flex:1}
+#foldnear{background:#5a2a26;color:#ffd9d2}#foldnear.armed{background:#b8463b;color:#fff}#foldnear:disabled{opacity:.45}
+#game:not(.hide){display:flex;flex-direction:column}#game>*{min-width:0}
+#game.between>.row{order:-4}#game.between>.view-switch{order:-3}#game.between>#turnbar{order:-2}#game.between>#actionpanel{order:-1;margin-top:0;margin-bottom:8px}#game.between #fxhand{display:none}
+.dealerbox{border:2px solid var(--gold);background:#3d3420;border-radius:14px;padding:12px;margin:0 0 12px;text-align:center}.dealerbox strong{display:block;color:var(--gold);font-size:20px}.dealerbox button{margin-top:10px}.guide{color:var(--gold);font-size:14px;line-height:1.4;margin:4px 0 2px}
 </style></head><body><main>
 <header><div><small>LOCAL MULTIPLAYER</small><h1>TRAIN POKER</h1></div><div id="connection" class="badge off">Connecting…</div></header>
 <div id="error" class="err hide" role="alert"></div><div id="allinflash" aria-hidden="true"></div>
 <section id="join" class="panel"><div class="hero">Your train.<br>Your table.</div><p class="info">Six-seat Texas Hold'em. Play on the same Wi-Fi or hotspot, with no mobile data.</p><form id="joinform"><label for="name">Your name</label><input id="name" maxlength="20" required autocomplete="nickname" placeholder="Name at the table"><label for="code">Table code (leave empty if hosting first)</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button class="primary full" style="margin-top:14px" type="submit">Join table</button></form><details style="margin-top:16px"><summary>Recover an existing seat</summary><form id="recoverform"><label for="recovercode">Table code</label><input id="recovercode" maxlength="4" required><label for="recoverkey">Your saved recovery key</label><input id="recoverkey" maxlength="10" required><button class="full" style="margin-top:8px" type="submit">Recover seat</button></form></details><p class="small dim">Virtual chips only. No real-money payments.</p><a class="shared-link" href="/table">Open read-only shared table</a></section>
 <section id="game" class="hide">
-<div class="row between small" style="margin-bottom:8px"><span id="handlabel">Lobby</span><span class="dim" id="blindlabel">Blinds 10 / 20 · 6 seats</span></div>
+<div class="row between small" style="margin-bottom:8px"><span id="handlabel">Lobby</span><span class="row"><span class="dim" id="blindlabel">Blinds 10 / 20 · 6 seats</span><button id="menubtn" class="subtle" type="button" aria-pressed="false">Menu</button></span></div>
 <div class="view-switch"><a id="tablelink" href="/table" target="_blank" rel="noopener noreferrer">Open shared table ↗</a><span id="sharednote" class="small dim">Shared table · look at the center screen</span><button id="viewtoggle" class="subtle" type="button" aria-pressed="false">Handheld view</button></div>
 <div id="turnbar" class="turnbar"><div id="turntitle" class="turntitle" role="status" aria-live="polite"></div><div id="eventline" class="eventline" aria-live="polite"></div></div>
 <div class="table"><div id="top" class="seats"></div><div class="table-center"><div id="phase" class="phase">Waiting for players</div><div id="pot" class="pot">0</div><div id="board" class="cards"></div></div><div id="bottom" class="seats"></div><div id="chipflight" aria-hidden="true"></div></div>
-<section id="fxhand" class="panel fxhand hide"><canvas id="fxphone" role="img" aria-label="Your cards and chips. Squeeze a card corner to peek, swipe the cards up to fold, double-tap the felt to check, tap chips then flick the stack up to bet."></canvas><div id="fxguide" class="fxguide" role="status" aria-live="polite"></div><div class="fxbar"><input id="fxamount" type="number" inputmode="numeric" min="0" placeholder="Type an amount" aria-label="Amount to throw"><button id="fxpick" type="button" class="subtle">Pick chips</button><button id="fxthrow" type="button" class="gold">Throw</button></div><div id="fxpills" class="fxpills"></div></section>
-<section id="privatehand" class="panel privatehand hide"><div id="privatecards" class="cards"></div><div class="privinfo"><div class="small dim">Your hand</div><div id="privstack" class="privstack"></div><div id="privstatus" class="small dim"></div></div><button id="cardtoggle" class="subtle" type="button" aria-pressed="false">Show cards</button><button id="peekbutton" class="subtle" type="button" aria-label="Hold to peek at your cards">Hold to peek</button></section>
-<section id="actionpanel" class="panel"></section><section id="displaypanel" class="panel hide"><h3>Table display</h3><p id="displayinfo" class="small dim"></p><button id="displaytoggle" class="full subtle" type="button"></button><p class="small dim">Shared mode shows the board on an iPad or other browser at <strong>/table</strong>; phones show private hands only. It enables a LAN join-code QR on the public display. Switch back if the shared screen disconnects.</p></section>
-<section class="panel hide" id="settingspanel"><details><summary>Table settings</summary><form id="settingsform" style="margin-top:14px"><div class="settingsgrid"><div style="grid-column:1/-1"><label for="mode">Poker mode</label><select id="mode"><option value="standard">Standard · official minimum raise</option><option value="casual">Casual · any positive raise (1+ chip)</option></select><p class="small dim">Mode is locked after the first hand. Casual raises reopen betting even at one chip.</p></div><div><label for="starting">Starting chips</label><input type="number" id="starting" min="100" max="100000" required></div><div><label for="smallblind">Small blind</label><input id="smallblind" type="number" min="1" required></div><div><label for="bigblind">Big blind</label><input id="bigblind" type="number" min="2" required></div><div><label for="increase">Double blinds every</label><select id="increase"><option value="0">Never</option><option value="10">10 hands</option><option value="20">20 hands</option></select></div><div><label for="timer">Turn timer</label><select id="timer"><option value="0">Off</option><option value="30">30 sec</option><option value="60">60 sec</option><option value="120">120 sec</option></select></div><div class="row"><input type="checkbox" id="rebuy" style="width:20px;min-width:20px"><label for="rebuy">Allow rebuys</label></div><div class="row"><input type="checkbox" id="latejoin" style="width:20px;min-width:20px"><label for="latejoin">Allow new players between hands</label></div></div><button type="submit" class="primary full" style="margin-top:12px">Save settings</button></form></details></section>
-<section class="panel"><details id="invite"><summary>Invite friends · table details</summary><p class="small dim">Join the host's Wi-Fi or hotspot. Open the host address in Safari or Chrome and enter this code.</p><div id="tablecode" class="code"></div><div id="url" class="url"></div><p class="small dim">Place an iPad on the table and open the same address with /table added. No player seat required.</p><p class="small dim">If a page disconnects, reopen it in the same browser. Your seat is remembered.</p><div class="recovery"><div class="small dim">Your private recovery key (take a screenshot or save it privately)</div><strong id="recoverykey"></strong></div></details></section>
-<section class="panel"><details><summary>Personal preferences</summary><p class="small dim">A quiet alert when it's your turn. Cards are covered at the start of every hand and when you leave this screen.</p><button id="soundtoggle" class="subtle full soundbutton" type="button" aria-pressed="false">Sound: off</button><button id="vibrationtoggle" class="subtle full soundbutton" type="button" aria-pressed="false" style="margin-top:8px">Turn vibration: off</button><button id="hapticstoggle" class="subtle full soundbutton hide" type="button" aria-pressed="true" style="margin-top:8px">Touch haptics: on</button><button id="tabletoggle" class="subtle full soundbutton" type="button" aria-pressed="false" style="margin-top:8px">Show the table on my phone: off</button><p class="small dim">With an iPad table, phones show only your own hand. Turn this on to also see the board and seats here.</p></details></section>
-<section class="panel"><details><summary>Recent actions</summary><div id="history" class="log"></div></details></section>
-<section class="panel"><details><summary>Chip ledger and previous sessions</summary><div id="ledger" class="info"></div><div id="adjustments" class="info"></div><div id="previous" class="info"></div></details></section>
-<section class="panel"><details><summary>Session history</summary><div id="sessionhistory" class="log"></div></details></section>
-<section class="panel"><details><summary>Fair play rules</summary><p class="small dim">Initial dealer is random. Registration closes when the first hand starts unless late joining was enabled. Leaving and returning preserve the original chip balance; kicked seats must be allowed back by the host. Rebuys are recorded and only allowed at zero chips if enabled. A player returning after missing hands posts a live big blind (counts toward their call). Disconnected players get up to 60 seconds to reconnect (the optional turn timer can be shorter); if enough players are disconnected, the hand pauses and is refunded after a three-minute pause. No host may fold another player's hand or kick during a hand. Balance corrections and kicks are visible; participating players acknowledge corrections before dealing. Host resets between hands are allowed; a mid-hand reset requires unanimous approval and returns all bets. Prior results are archived. Standard mode uses the last full raise; Casual mode allows any increase of one or more chips.</p></details></section>
+<section id="fxhand" class="panel fxhand hide"><div id="fxcardrow" class="cardrow"></div><canvas id="fxphone" role="img" aria-label="Your cards and chips. Squeeze a card corner to peek, swipe the cards up to fold, double-tap the felt to check, tap chips then flick the stack up to bet."></canvas><div id="fxguide" class="fxguide" role="status" aria-live="polite"></div><div class="fxbar"><input id="fxamount" type="number" inputmode="numeric" min="0" placeholder="Type an amount" aria-label="Amount to throw"><button id="fxpick" type="button" class="subtle">Pick chips</button><button id="fxthrow" type="button" class="gold">Throw</button></div><div id="fxpills" class="fxpills"></div></section>
+<section id="privatehand" class="panel privatehand hide"><div id="privatecards" class="cards"></div><div class="privinfo"><div class="small dim">Your hand</div><div id="privstack" class="privstack"></div><div id="privstatus" class="small dim"></div></div><button id="cardtoggle" class="subtle" type="button" aria-pressed="false">Show cards</button><button id="peekbutton" class="subtle" type="button" aria-label="Hold to peek at your cards">Hold to peek</button><button id="foldnear" type="button" disabled>Fold</button></section>
+<section id="actionpanel" class="panel"></section><section id="displaypanel" class="panel extra hide"><h3>Table display</h3><p id="displayinfo" class="small dim"></p><button id="displaytoggle" class="full subtle" type="button"></button><p class="small dim">Shared mode shows the board on an iPad or other browser at <strong>/table</strong>; phones show private hands only. It enables a LAN join-code QR on the public display. Switch back if the shared screen disconnects.</p></section>
+<section class="panel extra hide" id="settingspanel"><details><summary>Table settings</summary><form id="settingsform" style="margin-top:14px"><div class="settingsgrid"><div style="grid-column:1/-1"><label for="mode">Poker mode</label><select id="mode"><option value="standard">Standard · official minimum raise</option><option value="casual">Casual · any positive raise (1+ chip)</option></select><p class="small dim">Mode is locked after the first hand. Casual raises reopen betting even at one chip.</p></div><div><label for="starting">Starting chips</label><input type="number" id="starting" min="100" max="100000" required></div><div><label for="smallblind">Small blind</label><input id="smallblind" type="number" min="1" required></div><div><label for="bigblind">Big blind</label><input id="bigblind" type="number" min="2" required></div><div><label for="increase">Double blinds every</label><select id="increase"><option value="0">Never</option><option value="10">10 hands</option><option value="20">20 hands</option></select></div><div><label for="timer">Turn timer</label><select id="timer"><option value="0">Off</option><option value="30">30 sec</option><option value="60">60 sec</option><option value="120">120 sec</option></select></div><div class="row"><input type="checkbox" id="rebuy" style="width:20px;min-width:20px"><label for="rebuy">Allow rebuys</label></div><div class="row"><input type="checkbox" id="latejoin" style="width:20px;min-width:20px"><label for="latejoin">Allow new players between hands</label></div></div><button type="submit" class="primary full" style="margin-top:12px">Save settings</button></form></details></section>
+<section class="panel extra"><details id="invite"><summary>Invite friends · table details</summary><p class="small dim">Join the host's Wi-Fi or hotspot. Open the host address in Safari or Chrome and enter this code.</p><div id="tablecode" class="code"></div><div id="url" class="url"></div><p class="small dim">Place an iPad on the table and open the same address with /table added. No player seat required.</p><p class="small dim">If a page disconnects, reopen it in the same browser. Your seat is remembered.</p><div class="recovery"><div class="small dim">Your private recovery key (take a screenshot or save it privately)</div><strong id="recoverykey"></strong></div></details></section>
+<section class="panel extra"><details><summary>Personal preferences</summary><p class="small dim">A quiet alert when it's your turn. Cards are covered at the start of every hand and when you leave this screen.</p><button id="soundtoggle" class="subtle full soundbutton" type="button" aria-pressed="false">Sound: off</button><button id="vibrationtoggle" class="subtle full soundbutton" type="button" aria-pressed="false" style="margin-top:8px">Turn vibration: off</button><button id="hapticstoggle" class="subtle full soundbutton hide" type="button" aria-pressed="true" style="margin-top:8px">Touch haptics: on</button><button id="tabletoggle" class="subtle full soundbutton" type="button" aria-pressed="false" style="margin-top:8px">Show the table on my phone: off</button><p class="small dim">With an iPad table, phones show only your own hand. Turn this on to also see the board and seats here.</p></details></section>
+<section class="panel extra"><details><summary>Recent actions</summary><div id="history" class="log"></div></details></section>
+<section class="panel extra"><details><summary>Chip ledger and previous sessions</summary><div id="ledger" class="info"></div><div id="adjustments" class="info"></div><div id="previous" class="info"></div></details></section>
+<section class="panel extra"><details><summary>Session history</summary><div id="sessionhistory" class="log"></div></details></section>
+<section class="panel extra"><details><summary>Fair play rules</summary><p class="small dim">Initial dealer is random. Registration closes when the first hand starts unless late joining was enabled. Leaving and returning preserve the original chip balance; kicked seats must be allowed back by the host. Rebuys are recorded and only allowed at zero chips if enabled. A player returning after missing hands posts a live big blind (counts toward their call). Disconnected players get up to 60 seconds to reconnect (the optional turn timer can be shorter); if enough players are disconnected, the hand pauses and is refunded after a three-minute pause. No host may fold another player's hand or kick during a hand. Balance corrections and kicks are visible; participating players acknowledge corrections before dealing. Host resets between hands are allowed; a mid-hand reset requires unanimous approval and returns all bets. Prior results are archived. Standard mode uses the last full raise; Casual mode allows any increase of one or more chips.</p></details></section>
 </section>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -751,6 +777,7 @@ let cardsHidden=true,catchingUp=true,animateEvent=false,animateBoard=false,lastE
 let peek=false, vibrationOn=false, flashTimer=null;
 let handheld=false;try{handheld=localStorage.getItem('trainPokerHandheld')==='1'}catch{}
 let showTable=false;try{showTable=localStorage.getItem('trainPokerShowTable')==='1'}catch{}
+let menuOpen=false,menuHand='',wasFocus=false,foldArmed=false,foldTimer=null;
 function tableHidden(){return !!state?.settings?.sharedTable&&!showTable}
 function syncView(){ const shared=tableHidden();setText('tabletoggle','Show the table on my phone: '+(showTable?'on':'off'));$('tabletoggle').setAttribute('aria-pressed',String(showTable));$('game').classList.toggle('shared-mode',shared);$('game').classList.toggle('handheld',handheld&&!shared);$('viewtoggle').textContent=handheld?'Full table view':'Handheld view';$('viewtoggle').setAttribute('aria-pressed',String(handheld));}
 $('tabletoggle').onclick=()=>{showTable=!showTable;try{localStorage.setItem('trainPokerShowTable',showTable?'1':'0')}catch{}lastBoardKey='';render()};
@@ -776,6 +803,8 @@ function accept(s){
  const nowMyTurn=!s.paused&&s.me!==null&&s.turn===s.me;
  const wasMyTurn=old&&old.me!==null&&!old.paused&&old.turn===old.me&&!changedHand;
  if(nowMyTurn&&!wasMyTurn&&old&&old.me!==null&&!catchingUp&&!document.hidden){if(!s.settings.sharedTable)playTurnSound();if(vibrationOn&&typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate(35)}catch{}}
+ const dealsNow=s.me!==null&&s.nextDealer===s.me&&(s.phase==='done'||s.phase==='lobby'),dealtBefore=old&&old.me!==null&&old.nextDealer===old.me&&(old.phase==='done'||old.phase==='lobby')&&!changedHand;
+ if(dealsNow&&!dealtBefore&&old&&old.me!==null&&!catchingUp&&!document.hidden){playTurnSound();let buzzOn=vibrationOn;try{buzzOn=buzzOn||localStorage.getItem('trainPokerHaptics')!=='0'}catch{}if(buzzOn&&typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate([60,80,60])}catch{}}
  state=s;render();if(animateEvent)animateAction(s,latest);animateEvent=false;animateBoard=false;catchingUp=!!document.hidden;
 }
 function setText(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value}
@@ -785,6 +814,9 @@ function toggleCards(){if(!state||state.me===null||state.players[state.me].folde
 $('cardtoggle').onclick=toggleCards;
 function hidePeek(){if(peek){peek=false;render()}}
 function beginPeek(){if(!state||state.me===null||state.players[state.me].folded||!state.players[state.me].cards.length)return;peek=true;render()}
+$('menubtn').onclick=()=>{menuOpen=!menuOpen;render();if(typeof window!=='undefined'&&window.scrollTo)window.scrollTo(0,0)};
+function disarmFold(){foldArmed=false;clearTimeout(foldTimer);const b=$('foldnear');b.classList.remove('armed');b.textContent='Fold'}
+$('foldnear').onclick=()=>{if(!state||state.turn!==state.me||!state.legal)return;if(!foldArmed){foldArmed=true;const b=$('foldnear');b.classList.add('armed');b.textContent='Tap again to fold';clearTimeout(foldTimer);foldTimer=setTimeout(disarmFold,2500);return}disarmFold();send('fold')};
 const peekButton=$('peekbutton');
 peekButton.onpointerdown=e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();try{peekButton.setPointerCapture(e.pointerId)}catch{}beginPeek()};
 peekButton.onpointerup=hidePeek;peekButton.onpointercancel=hidePeek;peekButton.onlostpointercapture=hidePeek;
@@ -863,6 +895,7 @@ function renderPrivate(s){
  setText('privstack','● '+p.stack);setText('privstatus',p.folded?'Folded':p.sitting?'Sitting out':p.stack===0?'All in':p.bet?'Bet '+p.bet:cardsHidden&&!peek?'Cards covered':'Cards visible');
  setText('cardtoggle',cardsHidden?'Show cards':'Hide cards');
  $('cardtoggle').setAttribute('aria-pressed',String(!cardsHidden));$('cardtoggle').disabled=p.folded;$('peekbutton').disabled=p.folded;
+ const canFold=!!(s.legal&&s.turn===s.me&&!s.paused&&!p.folded);$('foldnear').disabled=!canFold;if(!canFold&&foldArmed)disarmFold();
 }
 function renderBoard(s){
  const key=s.session+'|'+s.hand+'|'+s.board.join(',');
@@ -906,6 +939,11 @@ const seconds=s.deadline?Math.max(0,Math.ceil(s.deadline-s.now)):null;
 $('phase').textContent=s.paused?'Paused · reconnecting players':(s.phase==='lobby'?'Waiting for players':s.phase==='done'?(s.voided?'Hand voided · bets returned':'Hand complete'):s.phase)+(seconds!==null?' · '+seconds+'s':'');
 if(s.pot!==lastPot){$('pot').innerHTML='<span class="'+(animateEvent?'pot-bump':'')+'">● '+s.pot+'</span>';lastPot=s.pot;}
 renderTurn(s);renderPrivate(s);if(typeof TPPhone!=='undefined')TPPhone.render(s);
+const meNow=s.players[s.me],inHand=s.phase!=='lobby'&&s.phase!=='done'&&!!meNow.cards.length,handKey=s.session+'|'+s.hand;
+if(handKey!==menuHand){menuHand=handKey;menuOpen=false}
+const focus=inHand&&!menuOpen;$('game').classList.toggle('inhand',inHand);$('game').classList.toggle('between',s.phase==='lobby'||s.phase==='done');$('game').classList.toggle('focus',focus);
+setText('menubtn',menuOpen?'Back to game':'Menu');$('menubtn').setAttribute('aria-pressed',String(menuOpen));
+if(focus!==wasFocus){wasFocus=focus;if(!menuOpen&&typeof window!=='undefined'&&window.scrollTo)try{window.scrollTo(0,0)}catch{}}
 if(tableHidden()){setHTML('top','');setHTML('bottom','');setHTML('board','');setHTML('chipflight','');lastBoardKey='';lastBoardCards=[]}
 else{renderBoard(s);let seats=Array.from({length:6},(_,i)=>seat(s.players[i],i));setHTML('top',seats.slice(0,3).join(''));setHTML('bottom',seats.slice(3).join(''))}
 $('tablecode').textContent=s.code;$('recoverykey').textContent=s.recovery;
@@ -925,8 +963,10 @@ if(s.result.length)html='<h2>Hand result</h2>'+s.result.map(x=>'<div class="payo
 else html='<h2>'+s.players.length+' of 6 players joined</h2><p class="small dim">Each player starts with '+s.settings.start.toLocaleString()+' virtual chips.</p>';
 if(p.stack===0&&s.settings.rebuy)html+='<button class="full" onclick="send(\'rebuy\')">Rebuy '+s.settings.start+' chips</button>';
 if(s.pending||!p.ack)html+='<p class="small" style="color:var(--gold)">Balances updated · '+s.pending+' participating player(s) must acknowledge before the next hand.</p>'+(!p.ack?'<button class="gold full" onclick="send(\'ack\')">Acknowledge updated balances</button>':'');
-if(s.host)html+='<button class="primary full" style="margin-top:8px" '+(s.players.filter(x=>x.stack>0&&!x.sitting).length<2||s.pending?'disabled':'')+' onclick="send(\'start\')">'+(s.phase==='done'?'Deal next hand':'Start game')+'</button>';
-else html+='<p class="small dim">Waiting for the host to deal.</p>';
+const blocked=s.players.filter(x=>x.stack>0&&!x.sitting).length<2||s.pending,dealer=s.nextDealer!=null?s.players[s.nextDealer]:null,dealBtn=label=>'<button class="primary full" style="margin-top:8px" '+(blocked?'disabled':'')+' onclick="send(\'start\')">'+label+'</button>';
+if(s.canDeal&&s.nextDealer===s.me)html='<div class="dealerbox" role="alert"><strong>You\'re the dealer</strong>Deal the cards when everyone is ready.'+dealBtn('Deal the cards')+'</div>'+html;
+else if(s.host)html+=(dealer?'<p class="small dim">'+esc(dealer.name)+' deals next. As host you can also deal.</p>':'')+dealBtn(s.phase==='done'?'Deal next hand':'Start game');
+else html+='<p class="small dim">'+(dealer?'Waiting for '+esc(dealer.name)+' to deal.':'Waiting for the host to deal.')+'</p>';
 html+='<button class="full subtle" style="margin-top:8px" onclick="send(\'sit\')">'+(p.sitting?(p.missed?'Return · post live BB':'Return to table'):'Sit out next hand')+'</button>';
 html+='<button class="warn full" style="margin-top:8px" onclick="if(confirm(\'Leave the table? Your current chips are saved.\'))send(\'leave\')">Leave table</button>';
 if(s.host){
@@ -1361,19 +1401,19 @@ function puck(p){var s=PUCK[p.t];ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath()
  ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,K.TILT);text(p.t,0,1,'900 '+(p.t==='D'?15:11)+'px '+F,s.ink);ctx.restore()}
 function seats(){var s=sc.s;if(!s)return;
  sc.seats.forEach(function(q,i){var p=s.players[i];if(!p)return;var turn=s.turn===i&&!s.paused&&s.phase!=='done',b=sc.banner,glow=b&&b.actor===i&&b.t<b.big,
-  win=s.phase==='done'&&!s.voided&&s.result.some(function(r){return r.name===p.name&&r.amount>r.refund}),w=164,h=54;
+  win=s.phase==='done'&&!s.voided&&s.result.some(function(r){return r.name===p.name&&r.amount>r.refund}),w=200,h=68;
   ctx.save();ctx.globalAlpha=p.folded||p.sitting||!p.inhand&&s.phase!=='lobby'?.55:1;
   if(glow||turn||win){ctx.shadowColor=win||glow?'#ffd45a':'rgba(255,212,90,.7)';ctx.shadowBlur=glow||win?30:16}
-  rr(q.x-w/2,q.y-h/2,w,h,27);ctx.fillStyle=turn?'#3a3318':'#1e2a24';ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=turn||glow||win?2.5:1;ctx.strokeStyle=turn||glow||win?'#ffd45a':'rgba(232,214,160,.35)';ctx.stroke();
-  text(p.name,q.x,q.y-10,'700 16px '+F,'#f4eedc');
+  rr(q.x-w/2,q.y-h/2,w,h,34);ctx.fillStyle=turn?'#3a3318':'#1e2a24';ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=turn||glow||win?2.5:1;ctx.strokeStyle=turn||glow||win?'#ffd45a':'rgba(232,214,160,.35)';ctx.stroke();
+  ctx.font='700 22px '+F;var nm=p.name;while(nm.length>3&&ctx.measureText(nm).width>w-22)nm=nm.slice(0,-1);text(nm===p.name?nm:nm.slice(0,-1)+'\u2026',q.x,q.y-13,'700 22px '+F,'#f4eedc');
   var allin=p.inhand&&!p.folded&&p.stack===0&&s.phase!=='done'&&s.phase!=='lobby';
-  text(p.folded?'Folded':p.sitting?'Sitting out':!p.online?'Away \u00b7 '+fmt(p.stack):allin?'ALL IN':fmt(p.stack),q.x,q.y+12,'600 14px '+F,allin?'#ffb36b':p.folded||!p.online?'#c9c2b0':'#ffd45a');
+  text(p.folded?'Folded':p.sitting?'Sitting out':!p.online?'Away \u00b7 '+fmt(p.stack):allin?'ALL IN':fmt(p.stack),q.x,q.y+16,'700 20px '+F,allin?'#ffb36b':p.folded||!p.online?'#c9c2b0':'#ffd45a');
   ctx.restore();
-  if(turn){rr(q.x-32,q.y-h/2-9,64,18,9);ctx.fillStyle='#ffd45a';ctx.fill();text('TO ACT',q.x,q.y-h/2,'800 10px '+F,'#2a2108')}});
+  if(turn){rr(q.x-38,q.y-h/2-11,76,22,11);ctx.fillStyle='#ffd45a';ctx.fill();text('TO ACT',q.x,q.y-h/2,'800 12px '+F,'#2a2108')}});
 }
 function labels(){var tot={};sc.chips.forEach(function(c){if(c.state!=='fly'||c.delay<=0)tot[c.owner]=(tot[c.owner]||0)+c.d.v});
  Object.keys(tot).forEach(function(o){if(o.indexOf('won')===0)return;var b=o==='pot'?K.POT:P.betPt(+o),t=(o==='pot'?'Pot ':'')+fmt(tot[o]);
-  ctx.font='700 13px '+F;var w=ctx.measureText(t).width+18;rr(b.x-w/2,b.y+24,w,22,11);ctx.fillStyle='rgba(10,14,12,.72)';ctx.fill();text(t,b.x,b.y+36,'700 13px '+F,'#ffe9a8')})}
+  ctx.font='800 17px '+F;var w=ctx.measureText(t).width+20;rr(b.x-w/2,b.y+22,w,28,14);ctx.fillStyle='rgba(10,14,12,.78)';ctx.fill();text(t,b.x,b.y+36,'800 17px '+F,'#ffe9a8')})}
 function banner(){var b=sc.banner,s=sc.s;
  if(b&&b.t<b.big+.5){var tin=Math.min(1,b.t/.25),tout=b.t>b.big?Math.max(0,1-(b.t-b.big)/.5):1,col=TONES[b.tone]||TONES.gold;
   ctx.save();ctx.globalAlpha=tin*tout;var p=b.actor!==undefined&&sc.seats[b.actor]?sc.seats[b.actor]:{x:K.CX,y:K.CY};
@@ -1416,7 +1456,7 @@ PHONE_FX_JS=r"""/* Train Poker phone FX: your cards and chips as objects you han
 var DENOMS=[{v:1,face:'#f1ede3',rim:'#2f5fb3',ink:'#1d2b45'},{v:5,face:'#c0392b',rim:'#f8efe2',ink:'#fff'},{v:25,face:'#1d7a49',rim:'#f4f0e4',ink:'#fff'},{v:100,face:'#1f2023',rim:'#efe3bf',ink:'#efe3bf'},
  {v:500,face:'#6b3fa0',rim:'#efe6ff',ink:'#fff'},{v:1000,face:'#e2b52f',rim:'#3a2a05',ink:'#2a1d00'},{v:5000,face:'#b85d17',rim:'#ffe2b8',ink:'#fff'}];
 var NICE=[5,4,3,4,2,2,99],SUIT={s:'\u2660',h:'\u2665',d:'\u2666',c:'\u2663'},F='system-ui,-apple-system,sans-serif',R=21,TILT=.78,THICK=4;
-var $=function(id){return document.getElementById(id)},cv=$('fxphone'),ctx=cv.getContext('2d'),W=360,H=430,dpr=1;
+var $=function(id){return document.getElementById(id)},cv=$('fxphone'),ctx=cv.getContext('2d'),W=360,H=400,dpr=1;
 var inv={},hand=[],fly=[],ripples=[],drag=null,lastTap=null,hint=null,shakeT=0,open=0,openTarget=0,peel=[0,0],peelTarget=[0,0],peelSide=[1,1],peelPt=[null,null],
  dealT=1,foldT=-1,handKey='',lastS=null,haptics=true,hapticStep=[0,0],holdTimer=0;
 try{haptics=localStorage.getItem('trainPokerHaptics')!=='0'}catch(e){}
@@ -1431,7 +1471,7 @@ function nice(a){var list=rack(),out={};list.forEach(function(d,i){var k=Math.mi
  greedy(a,list).forEach(function(d){out[d.v]=(out[d.v]||0)+1});return out}
 function sum(l){return l.reduce(function(a,c){return a+c.d.v},0)}
 function invTotal(){return Object.keys(inv).reduce(function(a,k){return a+k*inv[k]},0)}
-function L(){var cw=Math.min(120,W*.3),ch=cw*1.4;return {cw:cw,ch:ch,cy:20+ch/2+14,felt:{x:W/2,y:20+ch+92,rx:Math.min(130,W*.3),ry:48},rackY:H-46}}
+function L(){var cw=Math.min(106,W*.27),ch=cw*1.4;return {cw:cw,ch:ch,cy:20+ch/2+14,felt:{x:W/2,y:20+ch+92,rx:Math.min(130,W*.3),ry:48},rackY:H-46}}
 function cardPos(k){var l=L();return {x:W/2+(k?1:-1)*l.cw*.56,y:l.cy,rot:k?.06:-.06}}
 function rackPt(i,n){return {x:W/2+(i-(n-1)/2)*Math.min(58,(W-24)/n),y:L().rackY}}
 function legal(){var s=S();return s&&s.legal&&!s.paused&&s.turn===s.me?s.legal:null}
@@ -1489,6 +1529,7 @@ cv.addEventListener('contextmenu',function(e){e.preventDefault()});
 
 // ---------- controls under the canvas ----------
 $('fxpick').onclick=function(){var n=Number($('fxamount').value);if(!Number.isSafeInteger(n)||n<0){say('Type a whole number of chips',true);return}var p=me();if(p&&n>p.stack){say('You have '+fmt(p.stack),true);n=p.stack}setHand(n)};
+(function(){var row=$('fxcardrow');['peekbutton','cardtoggle','foldnear'].forEach(function(id){var b=$(id);if(b&&row)row.appendChild(b)})})();
 $('fxamount').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('fxpick').onclick()}};
 $('fxthrow').onclick=function(){throwHand(0,-1400)};
 $('fxpills').onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var v=b.getAttribute('data-v');if(v==='clear'){setHand(0);return}setHand(Number(v))};
@@ -1573,7 +1614,7 @@ function tick(dt){var p=me();
  fly=fly.filter(function(c){c.vy+=500*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a-=dt*1.4;c.ph+=dt*40;return c.a>0&&c.y>-60});
  hand.forEach(function(c){c.wob=(c.wob||0)*Math.exp(-4*dt);c.ph=(c.ph||0)+dt*30});
  ripples=ripples.filter(function(r){r.t+=dt;return r.t<.6});if(hint){hint.a-=dt*.6;if(hint.a<=0)hint=null}shakeT=Math.max(0,shakeT-dt)}
-function resize(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2.5);W=Math.max(280,r.width);H=430;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
+function resize(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2.5);W=Math.max(280,r.width);H=400;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
 var last=0;function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!document.hidden&&!$('fxhand').classList.contains('hide')){if(Math.abs(cv.getBoundingClientRect().width-W)>1)resize();tick(dt);draw()}requestAnimationFrame(loop)}
 function cover(){openTarget=0;peelTarget=[0,0];drag=null}
 window.addEventListener('blur',cover);document.addEventListener('visibilitychange',cover);

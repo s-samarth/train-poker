@@ -52,6 +52,10 @@ them; after manual chip adjustments a reset is required first.
 - Names: up to 20 characters, unique ignoring case, no control characters.
 - Leaving mid-hand is queued: the player folds on their turn if they can; all-in
   players keep their claim. Between hands, leaving keeps stack and seat token.
+- Dealing: the host deals the first hand (the button is drawn at random). After
+  that the player who will hold the button may deal the next hand; their phone
+  says "You're the dealer". The host can still deal, so a dealer whose phone is
+  asleep never stalls the table.
 - Host can kick only between hands, allow a kicked player back, transfer host to
   a connected player, and adjust chips between hands with a public reason.
   Every participating player must acknowledge the new balances before the next deal.

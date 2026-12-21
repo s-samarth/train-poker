@@ -43,3 +43,17 @@ Run in a Linux cloud container (Python 3.13, Node 22, headless Chromium via Play
   signature are in the release's workflow run and `SIGNATURE.txt`. No Gradle
   build in this container (no Android SDK).
 - NOT VERIFIED on physical Android, iPhone or iPad.
+
+## v7.1 verification (2026-12-21)
+
+- PASS 19 engine + HTTP tests (new: next dealer may deal; others and in-hand
+  starts rejected; dealer index follows the button; chips conserved).
+- PASS browser-script flow, now also: play screen on every dealt phone, Menu
+  and Back to game, two-tap Fold beside the cards (first tap sends nothing),
+  results screen after the hand, dealer prompt for the right player only.
+- PASS bridge tests; engine copies identical.
+- PASS (manual, headless Chromium, 6 phones 390x844 + iPad 1180x820): shared
+  mode play screen, armed Fold then fold, a full hand, results screen with the
+  dealer box, and the dealer's own **Deal the cards** starting hand 2 with the
+  button on that player. No page errors.
+- NOT VERIFIED: vibration on the dealer prompt, real devices.
