@@ -13,6 +13,21 @@ Dark green felt and cream cards with distinct red and black suits. Gold indicate
 ## Center display
 Public board, large pot, distinct seat names and stack, dealer and blind role, turn marker, confirmed action. Optional offline QR via explicit Show invite; central display consumes no player seat. At showdown reveal eligible hole cards sequentially, clearly identify winners and net winnings; represent actual payouts/refunds, don't invent a winner. Center is read-only; all moves stay on phones.
 
+## v7.1 phone screens
+- **Play screen** (you are dealt into the current hand): turn bar, then a row
+  right above your cards with **Hold to peek**, **Show cards** and **Fold**, then
+  the cards, chips and action panel. Fold needs two taps ("Tap again to fold")
+  because it sits next to Peek, and is enabled only on your turn. **Menu** in
+  the top row shows the rest of the page for this hand (host display switch,
+  history, settings); **Back to game** returns.
+- **Results screen** (between hands): winner bar, then the result and the dealer
+  prompt, then everything else. The next dealer sees a gold **You're the
+  dealer** box with **Deal the cards**, plus the turn sound and a vibration if
+  enabled; everyone else sees "Waiting for NAME to deal."
+- Phone cards are about 12% smaller than in v7.0 so the play screen fits.
+- Center display: seat names and chip amounts are larger (22/20 px plates,
+  17 px bet and pot labels); card size unchanged.
+
 ## v7 phone hand (canvas)
 Pattern reference: a physical card table, like the card squeeze in live-dealer
 baccarat, plus Tinder-style swipe to discard. Cards lie face down on the felt.

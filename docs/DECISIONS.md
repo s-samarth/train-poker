@@ -103,3 +103,19 @@ not from a contemporaneous record. Add new decisions at the bottom.
   cannot be updated in place by a later build.
 - **Rejected:** a universal APK (all ABIs, about twice the download on a
   limited connection); committing a keystore (public repo).
+
+### D17. The next dealer may deal (2026-12-21)
+- **Chosen:** after the first hand, the player who will hold the button can
+  start the hand, as at a real table; the host keeps the power too. Requested by
+  the user. Regression test `test_next_dealer_may_deal`.
+- **Rejected:** dealer-only (a sleeping phone would stall the game); host-only
+  (the v6 rule: one person ends up dealing every hand).
+
+### D18. Phones switch between a play screen and a results screen (2026-12-21)
+- **Chosen:** while you are dealt in, the phone shows only the turn bar, your
+  cards with Hold to peek / Show / Fold above them, chips and actions. **Menu**
+  opens everything else for that hand. When the hand ends the phone snaps to the
+  results screen: winner, result, the dealer prompt, then settings and history.
+- **Rejected:** one long page (the user found it hard to manage and it broke the
+  feeling of holding cards); separate URLs (a reload would lose peek state and
+  needs no extra route).

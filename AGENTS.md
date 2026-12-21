@@ -58,7 +58,7 @@ failure mode, add it to [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 ## Quick commands
 
 ```sh
-PYTHONPATH=. python tests/test_train_poker.py          # 18 engine + HTTP tests
+PYTHONPATH=. python tests/test_train_poker.py          # 19 engine + HTTP tests
 node tests/test_browser_flow.cjs                       # 6 phones + table display
 PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
 ZXING_JAR=/path/core-3.5.3.jar PYTHONPATH=. python tests/test_v6_qr.py

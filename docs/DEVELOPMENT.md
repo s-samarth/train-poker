@@ -13,7 +13,7 @@
 
 | Command | Covers | Needs |
 |---|---|---|
-| `PYTHONPATH=. python tests/test_train_poker.py` | 18 engine + live HTTP tests, including 1,500 randomized chip-conservation hands | Python 3 |
+| `PYTHONPATH=. python tests/test_train_poker.py` | 19 engine + live HTTP tests, including 1,500 randomized chip-conservation hands | Python 3 |
 | `node tests/test_browser_flow.cjs` | Real phone/table JavaScript in 6 simulated phones + 1 display over HTTP | Node 18+, `python` on PATH |
 | `PYTHONPATH=app/src/main/python python tests/test_android_bridge.py` | Android adapter: lifecycle, restart, V5 migration, port conflict, corrupt state | Python 3 |
 | `PYTHONPATH=. python tests/test_v6_qr.py` | Invite validation; 210 QR rasterisations decoded with ZXing | JDK + `ZXING_JAR` (decode skips without it) |

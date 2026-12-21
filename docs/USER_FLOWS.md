@@ -49,6 +49,10 @@ Success: joined in under a minute, no app install, no account.
    Android), or with **Hold to peek** / **Show cards / Hide cards**. Cards re-cover on
    fold, new hand, leaving the tab or locking the phone.
 5. Showdown: eligible hands are revealed, winners and net winnings shown.
+6. During the hand your phone shows only your cards, chips and actions
+   (**Menu** for anything else). When it ends the phone switches to the
+   results screen. The player whose turn it is to deal sees **You're the
+   dealer** and taps **Deal the cards**; the host can also deal.
 
 ## 5. Shared table (optional iPad)
 

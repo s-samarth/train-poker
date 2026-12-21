@@ -34,6 +34,13 @@ Body: JSON object, 1–4096 bytes. Errors return `{"error": "…"}` with 400
 The first player to join becomes host. While nobody is seated, the table code
 is not required.
 
+## Dealer fields
+
+Between hands each player snapshot has `nextDealer` (seat index of the player who
+will hold the button if a hand starts now, or `null` before the first hand,
+when the button is drawn at random) and `canDeal` (this player may send `start`).
+The `/table/state` snapshot does not carry them.
+
 ## Action events
 
 Snapshots carry the last 12 `events` (`seq`, `seat`, `name`, `action`, `amount`, `allIn`, …).
@@ -46,7 +53,7 @@ Events saved by v6 lack it and read as `''`.
 | `kind` | Extra fields | Who / when |
 |---|---|---|
 | `fold`, `check`, `call`, `raise`, `allin` | `amount` for raise: the "raise to" total for this street | Player on turn; rejected while the hand is paused |
-| `start` | | Host; deals the next hand |
+| `start` | | Host, or after the first hand the player who will hold the dealer button (`canDeal` in their snapshot); deals the next hand |
 | `settings` | `settings` object | Host, lobby only |
 | `display` | `enabled` | Host; toggles shared-table mode, no game effect |
 | `reset`, `vote_reset` | `approve` for votes | Host requests; mid-hand needs unanimous votes in 60 s |
