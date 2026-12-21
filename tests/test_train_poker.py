@@ -185,6 +185,19 @@ class Engine(unittest.TestCase):
         t.act(t.turn,'call')
         self.assertEqual(t.phase,'done');self.assertEqual(sum(p['stack'] for p in t.players),6000)
 
+    def test_host_seat_reorder_between_hands(self):
+        t,k=make_table(4);names=[p['name'] for p in t.players]
+        with self.assertRaises(ValueError):t.reorder(k[1],[1,0,2,3])
+        for bad in ([0,1,2],[0,0,1,2],[0,1,2,'3'],'0123',[0,1,2,True]):
+            with self.assertRaises(ValueError):t.reorder(k[0],bad)
+        t.reorder(k[0],[2,0,3,1]);self.assertEqual([p['name'] for p in t.players],[names[2],names[0],names[3],names[1]])
+        t.start(k[0])
+        with self.assertRaises(ValueError):t.reorder(k[0],[1,0,2,3])
+        dealer=t.players[t.dealer]['token'];done(t);total=sum(p['stack'] for p in t.players)
+        t.reorder(k[0],[3,2,1,0]);self.assertEqual(t.players[t.dealer]['token'],dealer)
+        self.assertEqual(sum(p['stack'] for p in t.players),total)
+        moved=t.dealer;t.start(k[0]);self.assertEqual(t.dealer,(moved+1)%4)
+
     def test_public_action_events(self):
         t,k=make_table(4,'casual');t.start(k[0]);i=t.turn
         before=t.event_seq
@@ -195,7 +208,8 @@ class Engine(unittest.TestCase):
         self.assertEqual(first['id'],before+1)
         self.assertEqual(first['name'],t.players[i]['name'])
         self.assertEqual(first['action'],'Raise to 21')
-        self.assertEqual(set(first),{'id','hand','session','name','action','paid','allIn'})
+        self.assertEqual(set(first),{'id','hand','session','street','name','action','paid','allIn'})
+        self.assertEqual(first['street'],'preflop')
         for key in k:self.assertEqual(t.snapshot(key)['actionEvents'],t.action_events)
         self.assertEqual(t.snapshot('')['actionEvents'],[])
         while t.phase=='preflop':t.act(t.turn,'call')

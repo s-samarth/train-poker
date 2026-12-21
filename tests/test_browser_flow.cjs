@@ -35,6 +35,7 @@ function sharedViewer(tableScript){
 (async()=>{
  try{
   await eventually(async()=>{try{const r=await fetch(base+'/');if(!r.ok)return false;const html=await r.text();script=html.split('<script>')[1].split('</script>')[0];return true}catch{return false}});
+  for(const fx of ['/fx/table.js','/fx/phone.js']){const r=await fetch(base+fx);assert.equal(r.status,200);assert(r.headers.get('content-type').startsWith('text/javascript'));new vm.Script(await r.text())}
   const tableHtml=await (await fetch(base+'/table')).text();assert(tableHtml.includes('Shared table · read-only'));
   const tableScript=tableHtml.split('<script>')[1].split('</script>')[0];const viewer=sharedViewer(tableScript);
   assert.equal((await viewer.poll()).players.length,0);assert.equal(viewer.node('turn-title').textContent,'Ready to deal');
@@ -85,6 +86,13 @@ function sharedViewer(tableScript){
   await a.run("$('peekbutton').onpointercancel()");assert(a.node('privatecards').innerHTML.includes('card back'));
   await a.run("$('peekbutton').onkeydown({key:' ',preventDefault(){}})");assert(!a.node('privatecards').innerHTML.includes('card back'));
   await a.run("$('peekbutton').onkeyup({key:' ',preventDefault(){}})");assert(a.node('privatecards').innerHTML.includes('card back'));
+  // V7: a player may opt in to seeing the table on their phone (off by default, stored per phone only).
+  assert.equal(a.node('tabletoggle').textContent,'Show the table on my phone: off');
+  await a.run("$('tabletoggle').onclick()");assert(a.node('top').innerHTML.includes('seat'));assert.equal(a.node('tabletoggle').textContent,'Show the table on my phone: on');
+  assert.equal(a.storage.get('trainPokerShowTable'),'1');assert(a.read().settings.sharedTable);assert.equal(clients.find(c=>c!==a).node('top').innerHTML,'');
+  await a.run("$('tabletoggle').onclick()");assert.equal(a.node('top').innerHTML,'');
+  { const t=actor(),l=t.read().legal,me=t.read().players[t.read().me];assert(t.node('actionpanel').innerHTML.includes(l.due?'To call, throw '+l.due+'.':'Nothing to call'));
+    if(l.raiseAllowed&&l.maxRaise>=l.fullMin)assert(t.node('actionpanel').innerHTML.includes('at least '+(l.minRaise-me.bet))); }
   await a.run("beginPeek()");a.visibility(true);assert(a.node('privatecards').innerHTML.includes('card back'));a.visibility(false);await all();
   await h.run("$('displaytoggle').onclick()");await all();assert(!a.read().settings.sharedTable);assert(a.node('top').innerHTML.includes('seat'));
   await a.run('setRaise(99999999)');assert.equal(+a.node('raiseAmount').value,a.read().legal.maxRaise);
@@ -138,7 +146,7 @@ function sharedViewer(tableScript){
   h.node('mode').value='standard';h.node('settingsform').onsubmit({preventDefault(){}});await all();assert.equal(h.read().settings.mode,'standard');await h.click('Start game');await all();assert.equal(actor().read().legal.minRaise,40);for(const c of clients){assert.equal(c.node('cardtoggle').textContent,'Show cards')}await actor().click('All in');await all();assert(h.read().actionEvents.at(-1).allIn);assert(h.node('allinflash').innerHTML.includes('ALL IN'));await actor().click('Fold');await all();
   await h.click('Request reset (unanimous)');await all();for(const c of clients){if(c===h)continue;await c.click('Approve reset');await all()}
   assert.equal(h.read().phase,'lobby');assert.equal(h.read().session,3);assert(h.read().players.every(p=>p.stack===2000));
-  console.log('PASS browser-script end-to-end: six clients, configuration, chips and confirmations, both raises, offline/reconnect, reset votes, full hand, leave/return, kick/restore, late join, rebuy, refresh, host transfer, previous ledger, resets, turn labels, action announcements, privacy toggle and auto-cover, winner announcement, seven-device shared display, handheld toggle, public-only snapshot, read-only permission and reconnect, host-enforced shared display, QR prefill, hold-to-peek cancellation, raise bounds and all-in splash.');
+  console.log('PASS browser-script end-to-end: six clients, configuration, chips and confirmations, both raises, offline/reconnect, reset votes, full hand, leave/return, kick/restore, late join, rebuy, refresh, host transfer, previous ledger, resets, turn labels, action announcements, privacy toggle and auto-cover, winner announcement, seven-device shared display, handheld toggle, public-only snapshot, read-only permission and reconnect, host-enforced shared display, QR prefill, hold-to-peek cancellation, raise bounds and all-in splash, FX scripts served, opt-in table on phone, call/raise guidance.');
  }catch(e){console.error(e);process.exitCode=1}
  finally{server.kill();fs.rmSync(dir,{recursive:true,force:true})}
 })();
