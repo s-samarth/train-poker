@@ -57,3 +57,11 @@ Run in a Linux cloud container (Python 3.13, Node 22, headless Chromium via Play
   dealer box, and the dealer's own **Deal the cards** starting hand 2 with the
   button on that player. No page errors.
 - NOT VERIFIED: vibration on the dealer prompt, real devices.
+
+## v7.2 verification (2026-12-21)
+
+- PASS all suites (19 engine, browser flow, bridge, engine sync).
+- PASS (headless Chromium, emulated Pixel 7, CDP touch events): page scrolls
+  from empty felt, the rack area and the turn bar; touches on cards and on a
+  stacked bet do not scroll; swiping the cards up arms Fold without folding;
+  tapping Fold then folds. No page errors. Not verified on a real phone.

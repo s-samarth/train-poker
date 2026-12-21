@@ -43,7 +43,7 @@ Success: joined in under a minute, no app install, no account.
    raise, throw more than 20 (at least 40)."
 3. Act on the felt (v7): tap chips or type an amount and tap **Pick chips**,
    then flick the stack up (or tap **Throw**); double-tap the felt to knock (check); swipe
-   your cards up to fold. Tap the stack to take a chip back. The buttons (Fold /
+   your cards up and tap **Fold** to fold. Swipe on the felt to scroll. Tap the stack to take a chip back. The buttons (Fold /
    Check or Call / Raise / All in) still work below.
 4. Peek by holding a card's corner and dragging it back (haptic tick on
    Android), or with **Hold to peek** / **Show cards / Hide cards**. Cards re-cover on

@@ -724,7 +724,7 @@ main{padding-top:10px}header{margin-bottom:8px}header small{letter-spacing:1px}
 .seat.recent .cards{transition:opacity .2s}.seat.folded.recent .cards{animation:fold-away .35s ease both}@keyframes fold-away{from{opacity:1;transform:translateY(0)}to{opacity:.4;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){#allinflash.flash{display:none}.flying-chip,.seat.folded.recent .cards{animation:none!important}}
 /* V7: hand-held cards and chips (fx). */
-.fxhand{padding:8px}.fxhand canvas{display:block;width:100%;height:400px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:22px}
+.fxhand{padding:8px}.fxhand canvas{display:block;width:100%;height:400px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:22px}
 .fxguide{font-size:14px;line-height:1.4;color:#d8e6da;margin:8px 4px;min-height:20px}.fxguide.mine{color:var(--gold);font-weight:750}
 .fxbar{display:flex;gap:6px}.fxbar input{flex:1}.fxbar button{min-width:84px}.fxpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fxpills button{flex:1;min-height:40px;font-size:13px;padding:6px}
 .fx-on #privatecards{display:none}
@@ -750,7 +750,7 @@ main{padding-top:10px}header{margin-bottom:8px}header small{letter-spacing:1px}
 <div class="view-switch"><a id="tablelink" href="/table" target="_blank" rel="noopener noreferrer">Open shared table ↗</a><span id="sharednote" class="small dim">Shared table · look at the center screen</span><button id="viewtoggle" class="subtle" type="button" aria-pressed="false">Handheld view</button></div>
 <div id="turnbar" class="turnbar"><div id="turntitle" class="turntitle" role="status" aria-live="polite"></div><div id="eventline" class="eventline" aria-live="polite"></div></div>
 <div class="table"><div id="top" class="seats"></div><div class="table-center"><div id="phase" class="phase">Waiting for players</div><div id="pot" class="pot">0</div><div id="board" class="cards"></div></div><div id="bottom" class="seats"></div><div id="chipflight" aria-hidden="true"></div></div>
-<section id="fxhand" class="panel fxhand hide"><div id="fxcardrow" class="cardrow"></div><canvas id="fxphone" role="img" aria-label="Your cards and chips. Squeeze a card corner to peek, swipe the cards up to fold, double-tap the felt to check, tap chips then flick the stack up to bet."></canvas><div id="fxguide" class="fxguide" role="status" aria-live="polite"></div><div class="fxbar"><input id="fxamount" type="number" inputmode="numeric" min="0" placeholder="Type an amount" aria-label="Amount to throw"><button id="fxpick" type="button" class="subtle">Pick chips</button><button id="fxthrow" type="button" class="gold">Throw</button></div><div id="fxpills" class="fxpills"></div></section>
+<section id="fxhand" class="panel fxhand hide"><div id="fxcardrow" class="cardrow"></div><canvas id="fxphone" role="img" aria-label="Your cards and chips. Squeeze a card corner to peek, swipe the cards up then tap Fold to fold, double-tap the felt to check, tap chips then flick the stack up to bet."></canvas><div id="fxguide" class="fxguide" role="status" aria-live="polite"></div><div class="fxbar"><input id="fxamount" type="number" inputmode="numeric" min="0" placeholder="Type an amount" aria-label="Amount to throw"><button id="fxpick" type="button" class="subtle">Pick chips</button><button id="fxthrow" type="button" class="gold">Throw</button></div><div id="fxpills" class="fxpills"></div></section>
 <section id="privatehand" class="panel privatehand hide"><div id="privatecards" class="cards"></div><div class="privinfo"><div class="small dim">Your hand</div><div id="privstack" class="privstack"></div><div id="privstatus" class="small dim"></div></div><button id="cardtoggle" class="subtle" type="button" aria-pressed="false">Show cards</button><button id="peekbutton" class="subtle" type="button" aria-label="Hold to peek at your cards">Hold to peek</button><button id="foldnear" type="button" disabled>Fold</button></section>
 <section id="actionpanel" class="panel"></section><section id="displaypanel" class="panel extra hide"><h3>Table display</h3><p id="displayinfo" class="small dim"></p><button id="displaytoggle" class="full subtle" type="button"></button><p class="small dim">Shared mode shows the board on an iPad or other browser at <strong>/table</strong>; phones show private hands only. It enables a LAN join-code QR on the public display. Switch back if the shared screen disconnects.</p></section>
 <section class="panel extra hide" id="settingspanel"><details><summary>Table settings</summary><form id="settingsform" style="margin-top:14px"><div class="settingsgrid"><div style="grid-column:1/-1"><label for="mode">Poker mode</label><select id="mode"><option value="standard">Standard · official minimum raise</option><option value="casual">Casual · any positive raise (1+ chip)</option></select><p class="small dim">Mode is locked after the first hand. Casual raises reopen betting even at one chip.</p></div><div><label for="starting">Starting chips</label><input type="number" id="starting" min="100" max="100000" required></div><div><label for="smallblind">Small blind</label><input id="smallblind" type="number" min="1" required></div><div><label for="bigblind">Big blind</label><input id="bigblind" type="number" min="2" required></div><div><label for="increase">Double blinds every</label><select id="increase"><option value="0">Never</option><option value="10">10 hands</option><option value="20">20 hands</option></select></div><div><label for="timer">Turn timer</label><select id="timer"><option value="0">Off</option><option value="30">30 sec</option><option value="60">60 sec</option><option value="120">120 sec</option></select></div><div class="row"><input type="checkbox" id="rebuy" style="width:20px;min-width:20px"><label for="rebuy">Allow rebuys</label></div><div class="row"><input type="checkbox" id="latejoin" style="width:20px;min-width:20px"><label for="latejoin">Allow new players between hands</label></div></div><button type="submit" class="primary full" style="margin-top:12px">Save settings</button></form></details></section>
@@ -1448,7 +1448,7 @@ T.draw=function(c,v){ctx=c;ctx.setTransform(v.dpr,0,0,v.dpr,0,0);ctx.clearRect(0
 })();
 """
 PHONE_FX_JS=r"""/* Train Poker phone FX: your cards and chips as objects you handle.
-   Squeeze a card corner to peek, swipe the cards up to fold, double-tap the felt to knock (check),
+   Squeeze a card corner to peek, swipe the cards up then tap Fold to fold, double-tap the felt to knock (check),
    tap chips into your hand (tap the stack to take one back), or type an amount, then flick the
    stack up to throw it. Every throw maps to a normal server action; the server stays authoritative. */
 (function(){
@@ -1496,11 +1496,21 @@ function throwHand(vx,vy){
 function knock(x,y){ripples.push({x:x,y:y,t:0},{x:x+5,y:y+3,t:-.12});buzz([15,70,15]);snd('knock');var l=legal(),s=S();
  if(!l){say('Wait for your turn',true);return}if(l.due>0){say("Can't check: call "+fmt(l.due)+' or fold',true);return}send('check')}
 function fold(){var l=legal();if(!l){say('Fold on your turn',true);return false}foldT=0;buzz([30]);snd('slide',.6);send('fold');return true}
+// A swipe up only arms the Fold button (a scroll that starts on the cards must never fold you).
+function swipeFold(){if(!legal()){say('Fold on your turn',true);return}var b=$('foldnear');
+ if(b&&typeof b.onclick==='function'&&!b.disabled){b.onclick();buzz(15);say(b.classList.contains('armed')?'Tap Fold to confirm':'',false)}else fold()}
 
 // ---------- pointer ----------
 function local(q,k){var c=cardPos(k),dx=q.x-c.x,dy=q.y-c.y,co=Math.cos(-c.rot),si=Math.sin(-c.rot);return {x:dx*co-dy*si,y:dx*si+dy*co}}
 function onCard(q){var l=L();for(var k=1;k>=0;k--){var u=local(q,k);if(Math.abs(u.x)<=l.cw/2&&Math.abs(u.y)<=l.ch/2)return {k:k,u:u}}return null}
 function P(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY,t:performance.now()}}
+// The page scrolls when a finger lands on empty felt; only touches on cards, the chip rack or
+// your stacked bet are kept for gestures (CSS allows vertical panning, this cancels it).
+function grabs(q){var p=me(),l=L();if(!p)return false;var list=rack();
+ for(var i=0;i<list.length;i++){var r=rackPt(i,list.length);if(Math.abs(q.x-r.x)<26&&q.y>r.y-60&&q.y<r.y+30)return true}
+ if(hand.length&&Math.abs(q.x-l.felt.x)<l.felt.rx&&Math.abs(q.y-l.felt.y)<l.felt.ry+20)return true;
+ return !!(p.cards.length&&!p.folded&&foldT<0&&onCard(q))}
+cv.addEventListener('touchstart',function(e){var t=e.touches&&e.touches[0];if(t&&e.cancelable&&grabs(P(t)))e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',function(e){
  var q=P(e),p=me(),l=L();if(!p)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
  var list=rack();for(var i=0;i<list.length;i++){var r=rackPt(i,list.length);if(Math.abs(q.x-r.x)<26&&q.y>r.y-60&&q.y<r.y+30){addChip(list[i]);return}}
@@ -1520,7 +1530,7 @@ cv.addEventListener('pointermove',function(e){if(!drag)return;var q=P(e);drag.x=
  if(drag.kind==='cards'){drag.dy=q.cy-drag.cy0;if(Math.abs(drag.dy)>12){drag.moved=true;clearTimeout(holdTimer)}}});
 function up(e,cancel){if(!drag)return;var d=drag,q=P(e);drag=null;clearTimeout(holdTimer);
  if(d.kind==='peel'){peelTarget[d.k]=0;if(peelPt[d.k]&&peel[d.k]>.2)buzz(8);openTarget=0;return}
- if(d.kind==='cards'){openTarget=0;if(!cancel&&d.moved&&q.cy-d.cy0<-110)fold();return}
+ if(d.kind==='cards'){openTarget=0;if(!cancel&&d.moved&&q.cy-d.cy0<-110)swipeFold();return}
  if(d.kind==='hand'){var a=d.s[0],b=d.s[d.s.length-1],dt=Math.max(16,b.t-a.t)/1000,vy=(b.cy-a.cy)/dt,vx=(b.cx-a.cx)/dt;
   if(cancel)return;if(Math.hypot(q.cx-d.cx0,q.cy-d.cy0)<8){removeChip();return}
   if(vy<-500||q.cy-d.cy0<-120)throwHand(vx,vy)}}
@@ -1545,7 +1555,7 @@ function render(s){
  var game=$('game'),p=me(),inHand=!!(p&&s.phase!=='lobby');game.classList.add('fx-on');$('fxhand').classList.toggle('hide',!p);
  if(!p){hand=[];return}
  var key=s.code+'|'+s.session+'|'+s.hand;if(key!==handKey){var dealing=!!handKey&&!catchingUp&&p.cards.length;handKey=key;foldT=-1;hand=hand.filter(function(){return s.phase==='done'||s.phase==='lobby'});if(dealing){dealT=0;snd('slide',.5);buzz(10)}}
- if(p.folded&&foldT<0)foldT=1;
+ if(p.folded&&foldT<0)foldT=catchingUp?1:0;
  var g=guide(s);if($('fxguide').textContent!==g)$('fxguide').textContent=g;$('fxguide').classList.toggle('mine',!!legal());
  var l=legal(),pills='';if(l){if(l.due)pills+='<button type="button" data-v="'+l.due+'">Call '+fmt(l.due)+'</button>';
   if(l.raiseAllowed&&l.maxRaise>=l.fullMin)pills+='<button type="button" data-v="'+(l.minRaise-p.bet)+'">Min '+(l.due?'raise':'bet')+' '+fmt(l.minRaise-p.bet)+'</button>';
