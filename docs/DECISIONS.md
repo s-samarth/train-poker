@@ -113,7 +113,7 @@ not from a contemporaneous record. Add new decisions at the bottom.
 
 ### D18. Phones switch between a play screen and a results screen (2026-12-21)
 - **Chosen:** while you are dealt in, the phone shows only the turn bar, your
-  cards with Hold to peek / Show / Fold above them, chips and actions. **Menu**
+  cards, chips and actions, with Hold to peek / Show / Fold pinned at thumb height. **Menu**
   opens everything else for that hand. When the hand ends the phone snaps to the
   results screen: winner, result, the dealer prompt, then settings and history.
 - **Rejected:** one long page (the user found it hard to manage and it broke the
