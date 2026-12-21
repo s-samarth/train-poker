@@ -14,9 +14,10 @@ Dark green felt and cream cards with distinct red and black suits. Gold indicate
 Public board, large pot, distinct seat names and stack, dealer and blind role, turn marker, confirmed action. Optional offline QR via explicit Show invite; central display consumes no player seat. At showdown reveal eligible hole cards sequentially, clearly identify winners and net winnings; represent actual payouts/refunds, don't invent a winner. Center is read-only; all moves stay on phones.
 
 ## v7.1 phone screens
-- **Play screen** (you are dealt into the current hand): turn bar, then a row
-  right above your cards with **Hold to peek**, **Show cards** and **Fold**, then
-  the cards, chips and action panel. Fold needs two taps ("Tap again to fold")
+- **Play screen** (you are dealt into the current hand): turn bar, your cards,
+  chips and action panel. A bar pinned to the bottom of the screen, under the
+  thumb, holds a large gold **Hold to peek** in the middle, **Show cards** on
+  the left and **Fold** on the right. Fold needs two taps ("Tap again to fold")
   because it sits next to Peek, and is enabled only on your turn. **Menu** in
   the top row shows the rest of the page for this hand (host display switch,
   history, settings); **Back to game** returns.

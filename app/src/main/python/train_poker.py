@@ -732,6 +732,11 @@ main{padding-top:10px}header{margin-bottom:8px}header small{letter-spacing:1px}
 #menubtn{display:none;min-height:34px;padding:5px 12px;font-size:13px}.inhand #menubtn{display:inline-block}
 #game.focus .extra,#game.focus .view-switch,#game.fx-on.focus #privatehand{display:none!important}
 .cardrow{display:flex;gap:6px;margin:0 0 8px}.cardrow button{flex:1;min-height:46px;font-size:14px;padding:8px 6px}.cardrow #peekbutton{flex:1.6}
+#game.focus{padding-bottom:96px}
+#game.focus #fxcardrow{position:fixed;left:0;right:0;bottom:0;z-index:12;margin:0;padding:10px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:#0d1713f2;border-top:1px solid #4b6e5b;box-shadow:0 -8px 24px #0009;align-items:stretch}
+#game.focus #fxcardrow button{min-height:64px;border-radius:16px}
+#fxcardrow #peekbutton{order:2;flex:2.2;background:var(--gold);color:#2b1f05;font-weight:900;font-size:17px;box-shadow:0 0 0 2px #ffe3a3,0 4px 16px #ffcb6966}#fxcardrow #peekbutton:active{background:#ffe3a3;transform:scale(.98)}
+#fxcardrow #cardtoggle{order:1;flex:1;font-size:13px}#fxcardrow #foldnear{order:3;flex:1}
 #foldnear{background:#5a2a26;color:#ffd9d2}#foldnear.armed{background:#b8463b;color:#fff}#foldnear:disabled{opacity:.45}
 #game:not(.hide){display:flex;flex-direction:column}#game>*{min-width:0}
 #game.between>.row{order:-4}#game.between>.view-switch{order:-3}#game.between>#turnbar{order:-2}#game.between>#actionpanel{order:-1;margin-top:0;margin-bottom:8px}#game.between #fxhand{display:none}
