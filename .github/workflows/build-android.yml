@@ -1,6 +1,7 @@
 name: Train Poker Android preview
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
 permissions:
@@ -21,7 +22,8 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        # sdkmanager is not guaranteed to be on PATH; licences may need accepting.
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - name: Verify embedded engine is synchronized
         run: python scripts/sync_engine.py --check
       - name: Test bundled Python adapter
