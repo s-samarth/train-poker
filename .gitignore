@@ -1,0 +1,19 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+*.jks
+*.keystore
+__pycache__/
+*.pyc
+
+# Never commit runtime state or signing secrets.
+__pycache__/
+*.pyc
+train_poker_state*.json
+train_poker_state*.tmp
+*.jks
+*.keystore
+local.properties
+.android-tools/
+*.log

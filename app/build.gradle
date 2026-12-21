@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+android {
+    namespace 'com.trainpoker.host'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'com.trainpoker.host'
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '6.0'
+        ndk { abiFilters.addAll((project.findProperty('pokerAbis') ?: 'arm64-v8a,armeabi-v7a,x86_64').toString().split(',') as List) }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+chaquopy {
+    defaultConfig {
+        version = '3.11'
+        buildPython(System.getenv("TRAIN_POKER_BUILD_PYTHON") ?: "python3.11")
+    }
+}
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+}

@@ -1,0 +1,43 @@
+name: Train Poker Android preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Verify embedded engine is synchronized
+        run: python scripts/sync_engine.py --check
+      - name: Test bundled Python adapter
+        run: PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
+      - name: Regression tests
+        run: PYTHONPATH=app/src/main/python python tests/test_train_poker.py
+      - name: Browser-script integration
+        run: node tests/test_browser_flow.cjs
+      - name: Assemble preview APK
+        run: gradle --no-daemon :app:assembleDebug
+        env:
+          TRAIN_POKER_BUILD_PYTHON: python3.11
+      - name: QR decode regressions
+        run: PYTHONPATH=. python tests/test_v6_qr.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Train-Poker-preview-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

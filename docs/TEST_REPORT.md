@@ -1,0 +1,10 @@
+# V6 validation report
+- PASS 17 Python engine and live HTTP regression tests; includes 1,500 randomized chip-conservation hands and both rule modes, side pots, ties, timer, reset, ledger, concurrent revisions, reconnection, permissions, shared-table flag/mid-hand invariants, invite host validation and all-in actions.
+- PASS Node browser-script integration: six simulated isolated player DOMs and one public display with real HTTP requests, full hands, mode change, chip controls, leave/return, kick/restore, host transfer, reset, refresh, privacy, private peek/auto-cover, QR prefill, shared-mode DOM suppression and fallback, action announcements.
+- PASS 2 QR tests, including 210 rasterized local join QR cases decoded using ZXing; native JoinInvite tested separately with four round trips and invalid IP/code rejection.
+- PASS 4 Android bridge tests (live HTTP, six-player lifecycle, stop/restart, V5 migration, port conflict, corrupt state).
+- PASS Android Gradle 8.9 build (ARM64), signed APK, 16 KiB zip alignment check; v6.0, versionCode 2, minSdk 24, target 35, app ID com.trainpoker.host. V5/V6 debug signing certificate SHA-256 d01a40da56ba853f17b9293eefe613ec2f7ac5dc13cb4e30efbc357805500a6d.
+- NOT VERIFIED on physical Android, iPhone or iPad. Existing API35 software emulator did not boot within deadline; no KVM. Browser DOM simulation does not prove native browser rendering, touch behavior, sound support or actual hotspot connectivity. Test on the group's real devices before full sign-off.
+
+## Device checklist
+Install APK over V5, confirm preserved data. Host hotspot and join six browsers; add iPad. Deal; verify turn and actions, hold/cover and toggle, shared screen only public board, all-in and side-pot payouts, QR, optional audio, disconnect/rejoin, screen rotation, host lock/background, turn timer off/on, mode fallback, admin reset, service restart, data off while hotspot remains on. Use virtual chips only.

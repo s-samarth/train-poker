@@ -1,0 +1,193 @@
+TRAIN POKER V6 — OFFLINE MULTIPLAYER
+6-player No-Limit Texas Hold'em for Android and iPhone
+
+Only ONE Android phone needs the host software. Other players use Safari or
+Chrome. No accounts, internet servers or real money. Play with virtual chips.
+
+UPGRADE FROM V2, V3, V4 OR V5 (existing Android host)
+1. Finish the current hand if possible. In Termux, stop the old server
+   with Ctrl+C. Back up the old script and state:
+       cp ~/train_poker.py ~/train_poker_previous_backup.py
+       cp ~/train_poker_state.json ~/train_poker_state_previous_backup.json
+   (If there is no state file, skip the second command.)
+2. Extract Train_Poker_v6.zip. Using Files, place train_poker.py in
+   Downloads. If asked, replace the older downloaded copy.
+3. In Termux:
+       cp ~/storage/downloads/train_poker.py ~/train_poker.py
+       termux-wake-lock
+       python ~/train_poker.py
+4. Everyone refreshes the same local URL. Existing seats, chips, recovery
+   keys and unfinished hands are restored. Do NOT use --fresh to upgrade.
+5. To change poker mode, finish the hand, use Host controls > Reset
+   session, then choose the mode in Table settings and save.
+
+ONE-TIME SETUP (do this while you still have internet)
+1. On the Android host phone, install Termux from its official F-Droid page:
+   https://f-droid.org/packages/com.termux/
+2. Download train_poker.py, or receive it as a document from a friend.
+   In Android's Files app, move it into the Downloads folder (the file must
+   be called train_poker.py, not train_poker.py.txt).
+   If you downloaded the ZIP instead, extract the game into Downloads first.
+3. Open Termux. Run these commands in order:
+       pkg update && pkg install python -y
+       termux-setup-storage
+   Grant the requested storage permission. Check the downloaded file with:
+       ls ~/storage/downloads
+4. Run:
+       cp ~/storage/downloads/train_poker.py ~/train_poker.py
+       termux-wake-lock
+       python ~/train_poker.py
+   Leave Termux running. On phones with battery restrictions, allow Termux
+   to run in the background, disable any hotspot auto-timeout, and keep
+   the host phone charged.
+
+PLAYING ON THE TRAIN
+1. On the Android host, turn on the Wi-Fi hotspot. Keep it on, even if the
+   mobile signal is lost. Connect every other phone to that hotspot.
+2. Host: open Chrome and type http://127.0.0.1:8765
+   Enter your name and join FIRST, leaving the table code blank.
+3. On a connected iPhone, open Settings > Wi-Fi > tap the (i) by the
+   hotspot > find Router. The Android hotspot address is shown there.
+   Enter that address in Safari with http:// before it and :8765 at the end.
+   Example ONLY: http://192.168.43.1:8765 (your actual address can differ).
+   On connected Android phones, look for Gateway/Router in Wi-Fi details.
+4. Other players: open that same local URL, enter their names and the host's
+   four-character table code. No installation is required on other phones.
+5. The host starts the game after everyone joins. Set blinds, stack,
+   optional timer, blind increases and rebuy policy before the first hand.
+
+OPTIONAL SHARED TABLE (iPad, tablet or laptop)
+1. Connect the display device to the same hotspot as the players.
+2. Open the same game address in Safari or Chrome, adding /table:
+       http://192.168.43.1:8765/table
+   Replace the example IP with the actual Android hotspot address.
+3. Turn the tablet into landscape and place it at the center of the table.
+   Consider keeping its screen awake while playing.
+4. Players still join on their phones at the normal game address. Tap
+   Handheld view to show a compact personal hand, chips and betting controls.
+   Tap Full table view to return to the normal full game interface.
+The display shows community cards, stacks, bets, pot, current turn, action
+announcements and showdown results. It never occupies a seat and does not
+need a name, code or login. Private hole cards are not sent to the display
+before an eligible showdown. All bets are made on the player's own phone.
+The display may disconnect or reconnect without interrupting play; it is
+independent of the six playing seats. The Android host still runs Termux.
+
+RECONNECTING
+- Reopen the same address in the same browser; the seat is remembered.
+- Each player's Invite/Table details includes a PRIVATE recovery key,
+  useful if browser storage is lost or you change the local URL.
+- If the host app stops, reopen Termux and run:
+       python ~/train_poker.py
+  Existing game state is restored from a local file.
+- For a brand-new table (deletes the previous game state), stop the
+  running server with Ctrl+C in Termux and run:
+       python ~/train_poker.py --fresh
+
+IMPORTANT PREFLIGHT
+Before leaving, turn off mobile data (only if your Android permits the
+hotspot to remain on), keep the hotspot enabled, and try a complete hand
+using the iPhone and Android. If your phone says Wi-Fi has no internet,
+stay connected. First test with the iPhone mobile data off. If the host
+requires mobile data to remain on to keep the hotspot active, leave it on;
+the game itself does not need a mobile-data connection. Some phones restrict hotspot operation when mobile data is
+off, or stop background processes. If the hotspot won't work without data,
+leave mobile data enabled and test with a local Wi-Fi network instead.
+Check that the host stays reachable when switching from Termux to Chrome.
+
+TABLE EXPERIENCE
+- Sticky turn banner: see whose turn it is, whether you can check or call,
+  and the latest confirmed action. The active seat is labelled TURN.
+- Accepted actions briefly highlight the actor and announce the amount;
+  after fast or missed updates the latest action is shown and older actions
+  are available in Recent actions. Reconnecting does not replay old effects.
+- Your cards begin face down on every hand and reload. Tap Show cards or
+  Hide cards to change both your personal hand and your miniature seat.
+  Cards are automatically covered when you fold or leave the browser tab.
+  This is visual privacy only; normal showdown rules still apply.
+- Brief dealing, board reveal and pot animations do not delay the game.
+  Device reduced-motion preferences are respected.
+- Winner announcement shows actual winnings (excluding returned bets)
+  and the winning hand. Existing side-pot rules are unchanged.
+- Personal preferences > Turn sound: off by default. Enable on your phone
+  for a short local turn alert; visual indicators always work. Sound depends
+  on browser support and can be muted independently by each player.
+
+NEW GAME AND HOST CONTROLS
+- Standard: minimum full raise follows standard no-limit Hold'em.
+- Casual: any increase of at least one chip is allowed and reopens betting.
+  Choose a mode before the first hand; it stays locked until session reset.
+- Optional turn timer: Off (default), 30, 60 or 120 seconds.
+  Timeout checks if free; otherwise folds. A disconnected player has up to
+  60 seconds to return (shorter if the timer expires). A 3-minute sustained
+  table-wide connectivity pause voids the hand and refunds all wagers.
+- Host controls > Reset session: archives standings and resets everyone to
+  equal starting chips without removing seats. During a hand, a reset
+  request needs unanimous approval from seated players within 60 seconds.
+  A declined or expired vote leaves the game running.
+- Host controls > Adjust chips: change a player's balance between hands,
+  giving a reason. All participating players must acknowledge balance
+  changes before the next deal. Adjustments are visible in the table log.
+- Leave table, sit out and return: preserve existing balances; mid-hand
+  departure is deferred and folds only on the player's turn, if applicable.
+  All-in players keep their showdown eligibility.
+- Host can kick and restore seats between hands; kicked balances are parked.
+  An allowed player can return using their original seat/recovery key.
+- Transfer host control to another player. The original Android phone must
+  still run the server; transferring control does not move the server.
+- Optional late joins, disabled by default; new players may join only
+  between hands if enabled before the first deal. Returning players who
+  missed hands post a live big blind, credited toward their call.
+- Rebuys, if enabled, are available only at zero chips and are logged.
+- The same shuffled deck and betting rules apply to all players. Private
+  hole cards are not sent to other players until an eligible showdown.
+  The host device owner can still inspect or alter the server, so use
+  virtual chips only among trusted friends.
+- A lost join response can be retried in the same browser without
+  creating a duplicate seat. Prior buy-ins from v2 cannot be reconstructed
+  and are marked untracked until a new session starts.
+
+The application is a local HTTP game server, not an APK or an internet
+website. Use a private, password-protected hotspot with trusted friends.
+The host device can access the game state; do not use the app for money.
+
+TROUBLESHOOTING
+If other players cannot open the address:
+- Check they are connected to the correct hotspot, not another Wi-Fi.
+- Check their Router/Gateway address and that the URL starts with http://
+  (not https://) and ends with :8765.
+- Verify that Termux is still running and localhost opens on the host.
+- If the hotspot blocks access, try another Android hotspot or a shared
+  local Wi-Fi router, with the host phone connected to that same network.
+- If needed, use a laptop running the same Python 3 file on that LAN.
+
+TESTING
+The server uses Python's standard library only. No pip packages, external
+services or Node.js are needed on Android to play.
+V6 test results: 17 automated tests, including 1,500 randomized hands,
+chip conservation, side pots, ties, standard/casual raises, host controls,
+reset voting, optional turn timers, public events and shared-table privacy.
+The included Node test executes actual client and shared-display JavaScript
+in seven simulated browser contexts over a real local HTTP server. It tests
+six playing seats, read-only display, private cards, compact phone mode,
+betting, showdown, display disconnect/reconnect and session reset.
+Real WebKitGTK rendering was also exercised at two iPhone-sized viewports
+and one 1024x768 tablet landscape viewport, including actual interaction.
+This is not physical iOS Safari or Android Chrome testing. V2 and V3
+worked on the group's devices; V6 still needs a physical-device preflight.
+Test one hand after upgrading before relying on it during the journey.
+
+Optional developer tests (not needed for playing):
+    python test_train_poker.py
+    node test_browser_flow.cjs
+The second command needs Node.js with fetch support (Node 18+).
+
+V6 SHARED TABLE AND PRIVATE CARDS
+The host opens Table display > Enable shared table mode. Each phone
+shows its private cards and betting controls; the board and seats are
+removed from the player's view. Open http://HOST_IP:8765/table on the
+iPad. Tap Show invite to show the QR containing the LAN IP and table
+admission code. All devices must join the same Wi-Fi or hotspot first.
+If the central screen is unavailable, the host can switch back anytime
+without changing bets. Both Hold to peek and Show/Hide cards are available.
+Sound is off initially. Turn vibration is optional where supported.

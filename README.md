@@ -1,0 +1,46 @@
+# Train Poker v6
+
+A small offline, local multiplayer Texas Hold'em game for 2–6 friends travelling together. One Android phone hosts a private game over Wi-Fi or a hotspot, while iPhone/Android players use their web browsers. An optional iPad or other screen becomes the shared public poker table. Virtual chips only; no accounts, real-money payments, internet server, or external asset downloads.
+
+## Install and play
+
+1. Extract the provided ARM64 Android ZIP or use releases/Train_Poker_v6_ARM64.apk in this repository. Install on the host Android. This is a signed **debug** APK intended for trusted private testing, Android 7+ (API 24) with an ARM64 CPU.
+2. If the previous Termux server is running, stop it first. Allow installation from the file manager if Android prompts. To retain V5 APK app data, install over the existing app without uninstalling (same package and signing certificate).
+3. Enable host's hotspot. Open Train Poker, tap **Host game**, then **Play on this phone** to join first and become game host.
+4. Friends connect to the hotspot, scan the host's join QR or open the LAN link. Enter a name. If the app cannot detect the hotspot IP, ask one friend to open Wi-Fi details and use Router/Gateway IPv4 in **Use router address manually**. Never use localhost on another phone.
+5. Choose Standard or Casual rules under Table settings before dealing. Timer is off by default. Deal when at least two connected players are ready.
+6. Optional: host enables **Shared table mode** in Table display. On iPad, open the LAN game address ending in /table. Only this screen shows community cards and public seats. Each phone has private hand, chips, actions, and turn announcements. Host can switch back during play if the center device disappears.
+7. A physical preflight is strongly recommended: disable mobile data while holding hotspot on, play a hand, refresh a phone, and stop/reopen the game. Avoid locked-down Wi-Fi with client isolation. Play while connected to a trusted private hotspot.
+
+## Build from source
+
+- JDK 17, Gradle 8.9, Android SDK 35/platform tools/build-tools 35.0.0, Python 3.11.
+- From the repository root: `python scripts/sync_engine.py --check`; `gradle --no-daemon -PpokerAbis=arm64-v8a :app:assembleDebug`. Set TRAIN_POKER_BUILD_PYTHON if Python 3.11 executable is not found.
+- Output: app/build/outputs/apk/debug/app-debug.apk. Dependencies download on the first build only. Use Android Studio with Gradle 8.9 if preferred.
+- Standalone Termux alternative: `python train_poker.py`. Use the host's actual LAN IPv4 plus port 8765. See docs/TERMUX_SETUP.txt.
+- GitHub Actions builds a preview APK. A debug APK rebuilt with a different signing key cannot update the existing installation in-place; do not commit signing keys.
+
+## Repository layout
+
+- train_poker.py — canonical Python engine, HTTP server, QR encoder, player and shared table HTML/CSS/JS; standard library only.
+- app/ — Android service, LAN address/QR/share UI, embedded Python adapter, identical engine copy, Gradle configuration, manifest and icon.
+- scripts/sync_engine.py — verify or refresh Android engine copy.
+- tests/ — engine, HTTP, browser-script, QR round-trip, Android bridge, and optional emulator harness.
+- docs/ — product requirements, architecture, UI spec, rules, offline setup, test report and Android instructions.
+- releases/ — version 6 signed ARM64 APK and SHA-256 checksum (also suitable for uploading as a GitHub Release asset).
+
+## Verification
+
+```sh
+PYTHONPATH=. python tests/test_train_poker.py
+node tests/test_browser_flow.cjs
+PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
+PYTHONPATH=. python tests/test_v6_qr.py
+python scripts/sync_engine.py --check
+```
+
+QR decoding requires the ZXing 3.5.3 JAR and JDK; set ZXING_JAR if Gradle's cache is elsewhere. The live-device emulator harness is destructive to the selected emulator's Train Poker app data; only run on a disposable emulator. The detailed test report distinguishes build and automated verification from real phone testing. The latest build was not tested on a physical Android/iPhone/iPad.
+
+## Security and fair play
+
+Trusted local network only. Game server uses HTTP; a network observer or malicious host can intercept/inspect state. Do not use public Wi-Fi or real money. The table display never gets unrevealed hole cards or seat recovery keys; player identity is bound to random token. The shared mode controls normal player UI, not access to public community cards via the read-only table URL. Public QR invitations intentionally expose only the lobby code, not player credentials. Keep hotspot password private. See docs/GAME_RULES.md and docs/ARCHITECTURE.md.
