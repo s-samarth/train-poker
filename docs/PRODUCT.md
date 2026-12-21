@@ -16,3 +16,8 @@ Friends on a train want a frictionless social card game that survives mobile dat
 No real-money play, tournaments with prizes, cloud sync, bots, AI opponents, leaderboards beyond local ledger, Bluetooth, remote play, persistent internet accounts, or chat.
 ## Release acceptance
 All engine and integration regressions pass, QR decoded, Android APK reproducible from source; physical six-person hotspot test required for full field sign-off.
+
+## Related
+How players move through the product: [USER_FLOWS.md](USER_FLOWS.md). Screens and
+motion: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Rules: [GAME_RULES.md](GAME_RULES.md).
+Why it is built this way: [DECISIONS.md](DECISIONS.md).

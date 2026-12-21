@@ -1,19 +1,21 @@
+# Build tool caches and outputs
 .gradle/
 .idea/
-local.properties
 **/build/
+.android-tools/
+local.properties
+__pycache__/
+*.pyc
+*.log
+
+# Never commit signing secrets
 *.jks
 *.keystore
-__pycache__/
-*.pyc
 
-# Never commit runtime state or signing secrets.
-__pycache__/
-*.pyc
+# Never commit runtime game state (balances, tokens, recovery keys)
 train_poker_state*.json
 train_poker_state*.tmp
-*.jks
-*.keystore
-local.properties
-.android-tools/
-*.log
+
+# Private notes (strategy, personas, plans) live in s-samarth/train-poker-private,
+# cloned here as private/. This repository is public: never commit them.
+private/

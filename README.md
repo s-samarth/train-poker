@@ -4,7 +4,7 @@ A small offline, local multiplayer Texas Hold'em game for 2–6 friends travelli
 
 ## Install and play
 
-1. Extract the provided ARM64 Android ZIP or use releases/Train_Poker_v6_ARM64.apk in this repository. Install on the host Android. This is a signed **debug** APK intended for trusted private testing, Android 7+ (API 24) with an ARM64 CPU.
+1. Download `releases/Train_Poker_v6_ARM64.apk` from this repository (check it against `releases/SHA256SUMS`) and install it on the host Android phone. It is a signed **debug** APK for trusted private use: Android 7+ (API 24), ARM64 CPU only.
 2. If the previous Termux server is running, stop it first. Allow installation from the file manager if Android prompts. To retain V5 APK app data, install over the existing app without uninstalling (same package and signing certificate).
 3. Enable host's hotspot. Open Train Poker, tap **Host game**, then **Play on this phone** to join first and become game host.
 4. Friends connect to the hotspot, scan the host's join QR or open the LAN link. Enter a name. If the app cannot detect the hotspot IP, ask one friend to open Wi-Fi details and use Router/Gateway IPv4 in **Use router address manually**. Never use localhost on another phone.
@@ -15,32 +15,34 @@ A small offline, local multiplayer Texas Hold'em game for 2–6 friends travelli
 ## Build from source
 
 - JDK 17, Gradle 8.9, Android SDK 35/platform tools/build-tools 35.0.0, Python 3.11.
-- From the repository root: `python scripts/sync_engine.py --check`; `gradle --no-daemon -PpokerAbis=arm64-v8a :app:assembleDebug`. Set TRAIN_POKER_BUILD_PYTHON if Python 3.11 executable is not found.
-- Output: app/build/outputs/apk/debug/app-debug.apk. Dependencies download on the first build only. Use Android Studio with Gradle 8.9 if preferred.
-- Standalone Termux alternative: `python train_poker.py`. Use the host's actual LAN IPv4 plus port 8765. See docs/TERMUX_SETUP.txt.
-- GitHub Actions builds a preview APK. A debug APK rebuilt with a different signing key cannot update the existing installation in-place; do not commit signing keys.
+- From the repository root: `python scripts/sync_engine.py --check`, then `gradle --no-daemon -PpokerAbis=arm64-v8a :app:assembleDebug`. Set `TRAIN_POKER_BUILD_PYTHON` if `python3.11` is not on PATH.
+- Output: `app/build/outputs/apk/debug/app-debug.apk`. Dependencies download on the first build only. Android Studio with Gradle 8.9 also works.
+- Standalone Termux alternative: `python train_poker.py`. Use the host's actual LAN IPv4 plus port 8765. See [docs/TERMUX_SETUP.txt](docs/TERMUX_SETUP.txt).
+- GitHub Actions builds a preview APK on every pull request. A debug APK rebuilt with a different signing key cannot update the existing installation in place; never commit signing keys.
+- Full details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Repository layout
 
-- train_poker.py — canonical Python engine, HTTP server, QR encoder, player and shared table HTML/CSS/JS; standard library only.
-- app/ — Android service, LAN address/QR/share UI, embedded Python adapter, identical engine copy, Gradle configuration, manifest and icon.
-- scripts/sync_engine.py — verify or refresh Android engine copy.
-- tests/ — engine, HTTP, browser-script, QR round-trip, Android bridge, and optional emulator harness.
-- docs/ — product requirements, architecture, UI spec, rules, offline setup, test report and Android instructions.
-- releases/ — version 6 signed ARM64 APK and SHA-256 checksum (also suitable for uploading as a GitHub Release asset).
+- `train_poker.py`: canonical Python engine, HTTP server, QR encoder, player and shared table HTML/CSS/JS; standard library only.
+- `app/`: Android service, LAN address/QR/share UI, embedded Python adapter, identical engine copy, Gradle configuration, manifest and icon.
+- `scripts/sync_engine.py`: verify or refresh the Android engine copy.
+- `tests/`: engine, HTTP, browser-script, QR round-trip, Android bridge, and optional emulator harness.
+- `docs/`: product, user flows, rules, architecture, API, data model, decisions, build log, test report. Start at [docs/README.md](docs/README.md).
+- `releases/`: version 6 signed ARM64 APK and SHA-256 checksum.
+- `AGENTS.md`: rules for AI-assisted changes and which doc to read before touching each area.
 
 ## Verification
 
 ```sh
+python scripts/sync_engine.py --check
 PYTHONPATH=. python tests/test_train_poker.py
 node tests/test_browser_flow.cjs
 PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
 PYTHONPATH=. python tests/test_v6_qr.py
-python scripts/sync_engine.py --check
 ```
 
-QR decoding requires the ZXing 3.5.3 JAR and JDK; set ZXING_JAR if Gradle's cache is elsewhere. The live-device emulator harness is destructive to the selected emulator's Train Poker app data; only run on a disposable emulator. The detailed test report distinguishes build and automated verification from real phone testing. The latest build was not tested on a physical Android/iPhone/iPad.
+QR decoding requires the ZXing 3.5.3 JAR and JDK; set ZXING_JAR if Gradle's cache is elsewhere. The live-device emulator harness is destructive to the selected emulator's Train Poker app data; only run on a disposable emulator. [docs/TEST_REPORT.md](docs/TEST_REPORT.md) separates automated verification from real phone testing. V6 has not been tested on a physical Android phone, iPhone or iPad.
 
 ## Security and fair play
 
-Trusted local network only. Game server uses HTTP; a network observer or malicious host can intercept/inspect state. Do not use public Wi-Fi or real money. The table display never gets unrevealed hole cards or seat recovery keys; player identity is bound to random token. The shared mode controls normal player UI, not access to public community cards via the read-only table URL. Public QR invitations intentionally expose only the lobby code, not player credentials. Keep hotspot password private. See docs/GAME_RULES.md and docs/ARCHITECTURE.md.
+Trusted local network only. Game server uses HTTP; a network observer or malicious host can intercept/inspect state. Do not use public Wi-Fi or real money. The table display never gets unrevealed hole cards or seat recovery keys; player identity is bound to random token. The shared mode controls normal player UI, not access to public community cards via the read-only table URL. Public QR invitations intentionally expose only the lobby code, not player credentials. Keep hotspot password private. See [docs/GAME_RULES.md](docs/GAME_RULES.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
