@@ -13,5 +13,40 @@ Dark green felt and cream cards with distinct red and black suits. Gold indicate
 ## Center display
 Public board, large pot, distinct seat names and stack, dealer and blind role, turn marker, confirmed action. Optional offline QR via explicit Show invite; central display consumes no player seat. At showdown reveal eligible hole cards sequentially, clearly identify winners and net winnings; represent actual payouts/refunds, don't invent a winner. Center is read-only; all moves stay on phones.
 
+## v7 phone hand (canvas)
+Pattern reference: a physical card table, like the card squeeze in live-dealer
+baccarat, plus Tinder-style swipe to discard. Cards lie face down on the felt.
+- **Peek:** hold a card's corner and drag inward; the corner peels back along
+  the fold to show the index. Let go and it drops face down. Haptic tick when
+  the index first shows. Show/Hide and Hold to peek stay as alternatives.
+- **Bet:** tap rack chips (realistic colours, each with its value) to build a
+  stack, tap the stack to take the top chip off, or type an amount and tap
+  **Pick chips** to have the chips chosen for you. Pills: **Call N**, **Min raise N**,
+  **All in N**, **Clear**. Flick the stack up (or tap **Throw**) to throw it.
+- **Check:** double-tap the felt (knock), with a double haptic pulse.
+- **Fold:** swipe the cards up.
+- **Guide line** above the felt, always in plain numbers: "To call, throw 20. To
+  raise, throw more than 20 (at least 40)." A throw that is too small for a
+  raise and not a call is refused on the phone with that hint; nothing is sent.
+- Haptics: Android browsers only (iPhone Safari has no vibration API); toggle
+  **Touch haptics** in Preferences.
+
+## v7 center display (canvas)
+A felt seen from above: deck at the dealer's spot, a muck pile opposite, D/SB/BB
+pucks in front of seats, five board cards dealt face down and turned over street
+by street. Every hand: riffle shuffle, deal one card at a time clockwise from
+the dealer's left, blinds thrown in. Chips fly with gravity, bounce and settle in
+stacks; folded cards slide into the muck face down. The last action gets a big
+centred card with a spotlight, which then shrinks to a strip at the top that
+stays until the next action (no timer). All-in shakes the table; the winner's
+chips arrive with sparks and a win banner.
+
 ## Motion and audio
+v7 table effects are deliberately slower and bigger than v6, but still never
+hold up the game: phones send actions instantly, and the table plays a backlog
+faster or snaps to the current state. Reduced motion draws the current state
+with no animation. Sounds are synthesized (WebAudio; chip clacks, card slides,
+riffle, knock, all-in, win), off until **Sound: on** is tapped.
+
+v6 behaviour (still used if the FX scripts are unavailable):
 Deal cards/backs with short slide; check pulse; call/raise chips travel into pot; fold de-emphasizes cards; explicit all-in splash (~1 second) and action text; community cards stagger in; actual winners receive subtle chip flights. Cosmetic only—never delay server or legality. Avoid replaying historical actions on refresh or reconnect. Respect OS reduced-motion. Sound muted by default, explicitly opt in to quiet synthesized sounds on the central screen (browser must permit audio); individual turn sound suppressed in shared mode, optional vibration where browser supports it. Not all devices support vibration.

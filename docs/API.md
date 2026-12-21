@@ -14,6 +14,7 @@ All routes live in `Handler` in `train_poker.py`. Every response carries
 | `/table/state` | Sanitised public snapshot: public seats, board, turn, phase, result, action events. No tokens, recovery keys, deck, legal actions or join code. Folded hands stay hidden |
 | `/invite` | `{joinUrl, qrUrl}` for the center display's Show invite |
 | `/invite.svg` | The join QR as SVG |
+| `/fx/table.js`, `/fx/phone.js` | Animation and sound scripts for the center display and phones (`text/javascript`), served from the engine file |
 
 `/invite` and `/invite.svg` return 403 unless the host has enabled shared-table
 mode and at least one player is seated, and 400 unless the request's Host header
@@ -33,6 +34,13 @@ Body: JSON object, 1–4096 bytes. Errors return `{"error": "…"}` with 400
 The first player to join becomes host. While nobody is seated, the table code
 is not required.
 
+## Action events
+
+Snapshots carry the last 12 `events` (`seq`, `seat`, `name`, `action`, `amount`, `allIn`, …).
+Since v7 each event also has `street` (`preflop`, `flop`, `turn`, `river`): the
+street the action happened on, so the table can show street changes in order.
+Events saved by v6 lack it and read as `''`.
+
 ## Action kinds
 
 | `kind` | Extra fields | Who / when |
@@ -43,6 +51,7 @@ is not required.
 | `display` | `enabled` | Host; toggles shared-table mode, no game effect |
 | `reset`, `vote_reset` | `approve` for votes | Host requests; mid-hand needs unanimous votes in 60 s |
 | `transfer` | `seat` | Host hands control to another player |
+| `seats` | `order`: list of current seat indexes, a permutation | Host, lobby or between hands; changes the seating order. The dealer button stays with the same player |
 | `kick` / `remove`, `unkick` | `seat` | Host, between hands |
 | `adjust` | `seat`, `stack`, `reason` | Host, between hands; players must `ack` before the next deal |
 | `ack` | | Player acknowledges adjusted balances |

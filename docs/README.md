@@ -37,7 +37,7 @@ are marked *(private)*. That repo does not exist yet.
 |---|---|
 | [DECISIONS.md](DECISIONS.md) | Key decisions with the alternatives rejected |
 | [BUILD_LOG.md](BUILD_LOG.md) | Build history and every known failure mode |
-| [TEST_REPORT.md](TEST_REPORT.md) | V6 validation report and device checklist |
+| [TEST_REPORT.md](TEST_REPORT.md) | v6 and v7 validation reports and device checklist |
 
 **Reading order:** new player → [README](../README.md) → [USER_FLOWS](USER_FLOWS.md).
 New contributor → [AGENTS.md](../AGENTS.md) → [ARCHITECTURE](ARCHITECTURE.md) →

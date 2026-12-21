@@ -55,6 +55,9 @@ them; after manual chip adjustments a reset is required first.
 - Host can kick only between hands, allow a kicked player back, transfer host to
   a connected player, and adjust chips between hands with a public reason.
   Every participating player must acknowledge the new balances before the next deal.
+- Host can change the seating order in the lobby or between hands (**Seating
+  order** ↑/↓). The dealer button stays with the same player, and the next deal
+  moves it clockwise in the new order. Not allowed during a hand.
 - There is no manual "skip": hosts cannot fold other players.
 
 ## Reset

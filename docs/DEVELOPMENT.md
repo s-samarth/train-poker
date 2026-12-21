@@ -13,7 +13,7 @@
 
 | Command | Covers | Needs |
 |---|---|---|
-| `PYTHONPATH=. python tests/test_train_poker.py` | 17 engine + live HTTP tests, including 1,500 randomized chip-conservation hands | Python 3 |
+| `PYTHONPATH=. python tests/test_train_poker.py` | 18 engine + live HTTP tests, including 1,500 randomized chip-conservation hands | Python 3 |
 | `node tests/test_browser_flow.cjs` | Real phone/table JavaScript in 6 simulated phones + 1 display over HTTP | Node 18+, `python` on PATH |
 | `PYTHONPATH=app/src/main/python python tests/test_android_bridge.py` | Android adapter: lifecycle, restart, V5 migration, port conflict, corrupt state | Python 3 |
 | `PYTHONPATH=. python tests/test_v6_qr.py` | Invite validation; 210 QR rasterisations decoded with ZXing | JDK + `ZXING_JAR` (decode skips without it) |
@@ -53,11 +53,29 @@ tests, engine tests, browser flow, Gradle debug build, QR decode, then uploads
 the APK as an artifact. A CI-built APK is signed with the runner's debug key, so
 it cannot update an install of the committed release APK (BUILD_LOG FM#5).
 
-## Releasing
+## Releasing (v7 onwards)
 
-1. Bump `versionCode` and `versionName` in `app/build.gradle`.
-2. Build with the same signing key as the previous release (never commit it).
-3. Put the APK in `releases/` and regenerate the checksum:
-   `cd releases && sha256sum Train_Poker_v*_ARM64.apk > SHA256SUMS`.
-4. Verify signature and ABI (`apksigner verify --print-certs`, `unzip -l … | grep lib/`).
-5. Update [TEST_REPORT.md](TEST_REPORT.md) with what was and wasn't verified.
+1. Bump `versionCode` and `versionName` in `app/build.gradle`; merge to `main`.
+2. Tag `main` and push the tag: `git tag v7.0.1 && git push origin v7.0.1`
+   (or publish a release in the GitHub UI, or run the workflow by hand).
+3. `.github/workflows/release.yml` ("Train Poker release APK") runs the tests,
+   builds `assembleRelease` once per ABI (`arm64-v8a`, `armeabi-v7a`), verifies
+   signature and ABI, and attaches `TrainPoker-<tag>-<abi>.apk`, `SHA256SUMS`
+   and `SIGNATURE.txt` to the release, with install notes.
+4. Update [TEST_REPORT.md](TEST_REPORT.md) with what was and wasn't verified.
+
+**Signing.** Add four repository secrets once (Settings → Secrets and variables
+→ Actions) so every release uses the same key and updates install in place:
+
+```sh
+keytool -genkeypair -v -keystore trainpoker.jks -alias trainpoker \
+  -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 trainpoker.jks   # macOS: base64 -i trainpoker.jks
+```
+
+`TP_KEYSTORE_B64` (that base64 text), `TP_KEYSTORE_PASSWORD`, `TP_KEY_ALIAS`
+(`trainpoker`), `TP_KEY_PASSWORD`. Keep `trainpoker.jks` backed up outside the
+repo: losing it means every player must uninstall to update. Without the
+secrets the workflow signs with a throwaway key and says so in the notes.
+
+The v6 APK in `releases/` is kept for history (DECISIONS D12, D16).

@@ -64,3 +64,30 @@ build, when the jar is cached.
   AGENTS.md gained a routing table; CI now also runs on pull requests.
 - Not run here: Gradle/APK build (no Android SDK in the session), emulator
   harness, any physical device.
+
+## 2026-12-21: v7 effects, seat order, GitHub release
+
+- Added the canvas table (iPad) and canvas hand (phones), synthesized sound,
+  haptics, per-phone table opt-in, host seat reordering, `street` on action
+  events, and a release workflow that attaches APKs to GitHub Releases.
+- Engine rules unchanged apart from the new host-only `seats` action (with a
+  regression test). 18 engine tests, browser flow and bridge tests pass.
+
+### FM#10: drag gestures measured against a moving canvas
+Swipe-to-fold never fired: the canvas moved on the page during the drag (the
+panel above it re-rendered), so deltas measured in canvas coordinates came out
+at about -31 px for a -176 px swipe. **Fix:** measure drags in client
+(viewport) coordinates; use canvas coordinates only for hit-testing.
+
+### FM#11: the browser-flow test runs only the first inline script
+`tests/test_browser_flow.cjs` evaluates the first inline `<script>` in a fake
+DOM. Code added there must survive without canvas, audio or `matchMedia`.
+**Fix:** effects live in `/fx/*.js`, loaded after the inline script, and every
+call into them is guarded with `typeof TPTable/TPPhone/TPSound`. The test
+fetches and compiles both scripts so a syntax error still fails CI.
+
+### FM#12: a new signing key cannot update an install
+Android refuses an APK signed with a different key than the installed one, so
+v7 (CI key) cannot replace v6 (a local debug key that is not in the repo).
+**Fix:** players uninstall v6 once; release signing now comes from repository
+secrets so later releases update in place (DEVELOPMENT.md, Releasing).

@@ -64,3 +64,42 @@ not from a contemporaneous record. Add new decisions at the bottom.
   `SHA256SUMS` in git, as delivered.
 - **Rejected for now:** a GitHub Release asset only. That keeps the git history
   small, and is the better home once there is more than one release.
+
+### D13. v7 table and phone effects as served scripts (2026-12-21)
+- **Chosen:** canvas effects (iPad table scene, phone hand with gestures,
+  synthesized sound) kept inside the engine file as string constants and served
+  at `/fx/*.js`. The game rules and server validation are unchanged; the canvas
+  only turns gestures into the existing action kinds.
+- **Rejected:** a JS framework or bundler (breaks the one-file engine and
+  offline rule); image or audio assets (size, and every asset is one more file
+  for Termux hosts); putting the effects in the first inline script (the
+  browser-flow test runs only that script in a fake DOM, so a canvas error
+  there would break the tested game flow).
+- Table animations are slower and bigger by request, but never hold up a move:
+  phones send actions instantly, and the iPad speeds up or snaps when behind.
+
+### D14. Table on phones is a per-phone opt-in (2026-12-21)
+- **Chosen:** in shared-table mode each player may tick **Show the table on my
+  phone** (off by default, stored in that browser only). Requested by the user:
+  some friends want to see the board on their own screen.
+- **Rejected:** a host-wide switch (forces it on everyone), or leaving it
+  impossible (the v6 rule). The default keeps v6 behaviour.
+
+### D15. Seat order changed only between hands, dealer stays put (2026-12-21)
+- **Chosen:** host-only `seats` action, lobby or `done` only, with the dealer
+  button kept on the same player. Regression test
+  `test_host_seat_reorder_between_hands`.
+- **Rejected:** drag-to-reorder mid-hand (would move blinds and turn order
+  under a live pot). ↑/↓ buttons instead of drag: easier to hit on a phone and
+  testable without touch emulation.
+
+### D16. APK published as a GitHub Release asset (2026-12-21)
+- **Chosen:** `.github/workflows/release.yml` builds signed release APKs for
+  `arm64-v8a` and `armeabi-v7a` and attaches them, with `SHA256SUMS` and the
+  signing certificate, to the GitHub Release for a `v*` tag. Supersedes D12 for
+  new versions; the v6 APK stays in `releases/` for history.
+- Signing key comes from repository secrets (`TP_KEYSTORE_B64`, …). Without
+  them CI signs with a throwaway key and the release notes say so: such an APK
+  cannot be updated in place by a later build.
+- **Rejected:** a universal APK (all ABIs, about twice the download on a
+  limited connection); committing a keystore (public repo).

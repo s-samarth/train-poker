@@ -19,3 +19,27 @@ Run in a Linux cloud container (Python 3.13, Node 22, OpenJDK), not on a phone.
 - PASS engine copies identical; `releases/SHA256SUMS` matches the APK; APK contains only `lib/arm64-v8a`.
 - PASS APK v2 signing certificate SHA-256 is `d01a40da…500a6d`, matching the V5/V6 certificate above (read from the APK Signing Block; full `apksigner verify` not run).
 - NOT RUN: Gradle/APK build (no Android SDK in the container), emulator harness, physical devices.
+
+## v7 verification (2026-12-21)
+
+Run in a Linux cloud container (Python 3.13, Node 22, headless Chromium via Playwright).
+
+- PASS 18 engine + HTTP tests (new: host seat reorder between hands, dealer kept,
+  chips conserved, rejected mid-hand and for non-hosts; events carry `street`).
+- PASS browser-script flow, now also: `/fx/table.js` and `/fx/phone.js` served as
+  JavaScript and compile; per-phone table opt-in shows the board on that phone
+  only; call/raise guidance text in the action panel.
+- PASS 4 Android bridge tests; engine copies identical.
+- PASS (manual, headless Chromium, 6 phones at 390x844 + iPad at 1180x820, local
+  server): lobby, shuffle, deal, blinds, Call pill + flick throw, too-small raise
+  refused with the hint, raise, flop/turn/river flips, double-tap knock check,
+  swipe fold to muck, showdown and payout banner, 6-seat layout, corner peek.
+  No page errors. Mouse and touch events were synthesized; this is not a real
+  touchscreen.
+- NOT VERIFIED: haptics (no vibration hardware), sound output (no audio
+  device), real touch feel, frame rate on a real iPad or
+  low-end phone, Safari/WebKit rendering.
+- The release APKs are built by CI (`release.yml`); their build result, ABI and
+  signature are in the release's workflow run and `SIGNATURE.txt`. No Gradle
+  build in this container (no Android SDK).
+- NOT VERIFIED on physical Android, iPhone or iPad.

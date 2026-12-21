@@ -25,7 +25,7 @@ gitignored and must never be committed or shared.
 | Timing | `deadline`, `turn_since`, `paused_at`, `reset_vote` (`{yes, expires}`) |
 | Seats | `players` (seated), `departed` (left or kicked, balance parked), `retired` |
 | Ledger | `history` (last 50 hands), `previous` (archived sessions), `adjustments` (last 100), `balance_epoch` |
-| Events | `dirty` (revision counter), `event_seq`, `action_events` (last 12), `logs` (last 12) |
+| Events | `dirty` (revision counter), `event_seq`, `action_events` (last 12; since v7 each has `street`, missing on older saves and read as `''`), `logs` (last 12) |
 
 ## Player fields
 
