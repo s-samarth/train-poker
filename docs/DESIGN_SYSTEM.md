@@ -40,7 +40,11 @@ baccarat, plus Tinder-style swipe to discard. Cards lie face down on the felt.
   **Pick chips** to have the chips chosen for you. Pills: **Call N**, **Min raise N**,
   **All in N**, **Clear**. Flick the stack up (or tap **Throw**) to throw it.
 - **Check:** double-tap the felt (knock), with a double haptic pulse.
-- **Fold:** swipe the cards up.
+- **Fold:** swipe the cards up, then tap **Fold** to confirm (the swipe only
+  arms it), or tap **Fold** twice.
+- **Scrolling:** a finger on empty felt or the rack gap scrolls the page;
+  only touches that start on your cards, a rack chip or your stacked bet are
+  kept for gestures (`touch-action: pan-y` plus a `touchstart` hit test).
 - **Guide line** above the felt, always in plain numbers: "To call, throw 20. To
   raise, throw more than 20 (at least 40)." A throw that is too small for a
   raise and not a call is refused on the phone with that hint; nothing is sent.

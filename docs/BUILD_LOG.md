@@ -101,3 +101,11 @@ secrets so later releases update in place (DEVELOPMENT.md, Releasing).
 Its `classList` methods were no-ops, so a test could not see which screen was
 showing. **Fix:** the fake `classList` now records classes (`contains` works).
 Code under test must not rely on it for layout; it only proves the class flips.
+
+### FM#14: a full-screen gesture canvas blocks page scrolling
+The phone canvas had `touch-action: none`, so a swipe anywhere on it (most of
+the play screen) could not scroll the page, and a scroll that started on the
+cards was read as swipe-to-fold. **Fix:** `touch-action: pan-y`, and a
+non-passive `touchstart` that cancels scrolling only on cards, rack chips and
+the stacked bet; the card swipe now only arms Fold. Headless Chromium ignores
+`Input.synthesizeScrollGesture`; test scrolling with `Input.dispatchTouchEvent`.
