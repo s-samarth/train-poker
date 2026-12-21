@@ -10,9 +10,32 @@ android {
         applicationId 'com.trainpoker.host'
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName '6.0'
+        versionCode 3
+        versionName '7.0'
         ndk { abiFilters.addAll((project.findProperty('pokerAbis') ?: 'arm64-v8a,armeabi-v7a,x86_64').toString().split(',') as List) }
+    }
+    // Release signing comes only from CI secrets (never from the repository). Without them a
+    // release build falls back to the local debug key, which cannot update another key's install.
+    signingConfigs {
+        release {
+            def ks = System.getenv('TP_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('TP_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('TP_KEY_ALIAS')
+                keyPassword System.getenv('TP_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('TP_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    lint {
+        // The release APK is built in CI without Android Studio; keep lint advisory.
+        checkReleaseBuilds false
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

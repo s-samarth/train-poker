@@ -10,7 +10,8 @@ Friends on a train want a frictionless social card game that survives mobile dat
 - Private hold-to-peek and show/hide; automatic cover on hand change, fold, blur or background. Large, legal, unambiguous action controls and amounts.
 - Show current turn and last confirmed action. Brief deal, check, chip, fold, all-in, community-card and showdown animations; actual winners highlighted; optional localized sounds/vibration. Respect reduced motion.
 - Native QR and central invite QR include real LAN IPv4, port and lobby code, never credentials. Manual fallback for hotspot discovery.
-- Host can deal, reset, adjust chips with public acknowledgement, manage seats, transfer control. Preserve audit log. Mid-hand reset unanimous only; no forced kick/fold during a hand.
+- v7: physical feel. Phones: corner peek, chip rack with typed amounts, flick to bet, knock to check, swipe to fold, haptics, plain call/raise guidance. Center screen: shuffle and deal, pucks, face-down board turned street by street, muck, chip physics, large last-action notice, synthesized sound. Optional per-phone table view, off by default.
+- Host can deal, reset, reorder seats between hands, adjust chips with public acknowledgement, manage seats, transfer control. Preserve audit log. Mid-hand reset unanimous only; no forced kick/fold during a hand.
 - Save and restore after app restart; reconnect using same seat token or recovery key. Pause/void fairly when too many disconnected.
 ## Non-goals
 No real-money play, tournaments with prizes, cloud sync, bots, AI opponents, leaderboards beyond local ledger, Bluetooth, remote play, persistent internet accounts, or chat.

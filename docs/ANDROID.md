@@ -1,4 +1,11 @@
-# Train Poker Android host — V6
+# Train Poker Android host (v7)
+
+**Players:** download the APK from GitHub Releases; see the [README](../README.md).
+v7 release APKs are built by CI per ABI and signed with the repository's
+release key if its secrets are set ([DEVELOPMENT.md](DEVELOPMENT.md#releasing-v7-onwards)).
+v7 cannot install over v6 (different signing key): uninstall v6 first, which
+clears its saved table. Builds after v7 update in place as long as the same key
+is used.
 
 This is the Android host source project. The project uses Gradle 8.9, JDK 17, Android SDK platform 35,
 build-tools 35.0.0 and Python 3.11. It embeds the V6 engine and all
@@ -21,6 +28,7 @@ On a Mac/Linux shell with the SDK and tools configured:
 
     export TRAIN_POKER_BUILD_PYTHON="$(command -v python3.11)"
     gradle --no-daemon :app:assembleDebug
+    gradle --no-daemon -PpokerAbis=arm64-v8a :app:assembleRelease   # signed with TP_KEYSTORE_* env, else debug key
 
 You can also use Android Studio's Build > Generate App Bundles or APKs > Generate
 APKs menu once Gradle has synced; exact menu labels vary by Android Studio version.

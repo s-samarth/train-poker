@@ -8,12 +8,36 @@
 | Poker engine | `train_poker.py` `class Table` | Deck, seats, betting, side pots, settle, timers, reset votes, ledger, snapshots |
 | Phone UI | `train_poker.py` `HTML` | Player page served at `/`: join, cards, actions, host controls |
 | Center display UI | `train_poker.py` `TABLE_HTML` | Read-only public table served at `/table` |
+| Table FX scene | `train_poker.py` `TABLE_FX_JS` + `SOUND_FX_JS` → `/fx/table.js` | Canvas table on the iPad: shuffle, deal, chip physics, muck, pucks, board flips, banners, synthesized sound |
+| Phone FX hand | `train_poker.py` `PHONE_FX_JS` + `SOUND_FX_JS` → `/fx/phone.js` | Canvas hand on phones: corner peek, chip rack, flick to throw, knock to check, swipe to fold, haptics |
 | HTTP server | `train_poker.py` `Handler`, `LANServer`, `main()` | Routes, locking, rollback, persistence, CLI |
 | Android adapter | `app/src/main/python/engine_bridge.py` | Starts/stops the engine inside the app, loads and migrates saved state |
 | Android host app | `app/src/main/java/com/trainpoker/host/` | `MainActivity` (UI, addresses, QR), `HostService` (foreground service), `JoinInvite` (native invite URL) |
 | Engine copy | `app/src/main/python/train_poker.py` | Byte-identical copy of the root engine, kept in sync by `scripts/sync_engine.py` |
 
 The engine is one standard-library file on purpose; see [DECISIONS.md](DECISIONS.md) D1.
+
+### FX layer (v7)
+
+The animated table and phone hand are plain JavaScript kept as Python string
+constants (`SOUND_FX_JS`, `TABLE_FX_JS`, `PHONE_FX_JS`, joined in `FX_SCRIPTS`)
+and served as `/fx/table.js` and `/fx/phone.js`. Both pages load them with
+`<script src>` *after* their first inline script, and every hook is guarded
+(`typeof TPTable!=='undefined'`), so the page still works with the old DOM
+animations if a script fails to load. Edit the constants in place; they must
+not contain `"""`.
+
+- **Table** (`TPTable.update(snapshot, fresh)`): the iPad keeps polling
+  `/table/state`. Each fresh snapshot is diffed against the previous one into a
+  queue of storyboard steps (new hand, action events, street change, showdown,
+  payout), then a reconcile step snaps chips and cards to the exact snapshot.
+  When the queue falls behind it plays faster; a stale, reconnected or
+  reduced-motion snapshot is drawn instantly with no replay (AGENTS rule 7).
+  Chips use simple rigid-body physics (gravity, bounce, friction, stacking).
+- **Phone** (`TPPhone.render(state)`): draws the private hand, rack and felt on
+  a canvas and turns gestures into the existing action kinds (`call`, `raise`
+  with `amount`, `allin`, `check`, `fold`). The server still validates every
+  move; the canvas only proposes amounts from the snapshot's `legal` dict.
 
 ## Runtime
 

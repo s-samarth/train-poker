@@ -13,7 +13,7 @@ Match your change to a row and read that doc first, even for "small" edits.
 | Any game rule, betting, pots, payouts, timers, reset votes | [docs/GAME_RULES.md](docs/GAME_RULES.md) + [docs/DECISIONS.md](docs/DECISIONS.md) |
 | `train_poker.py` engine (`Table`, hand ranking, settle) | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) + [docs/DATA_MODEL.md](docs/DATA_MODEL.md) |
 | `train_poker.py` HTTP handler, endpoints, `/invite`, QR encoder | [docs/API.md](docs/API.md) |
-| `train_poker.py` `HTML` / `TABLE_HTML` (phone and table UI) | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) + [docs/USER_FLOWS.md](docs/USER_FLOWS.md) |
+| `train_poker.py` `HTML` / `TABLE_HTML` / `*_FX_JS` (phone, table, effects) | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) + [docs/USER_FLOWS.md](docs/USER_FLOWS.md) |
 | Saved state, migration, `engine_bridge.py` | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) |
 | `app/**` (Android host, Java, Gradle, manifest) | [docs/ANDROID.md](docs/ANDROID.md) |
 | `tests/**`, `scripts/**`, `.github/workflows/**`, `releases/**` | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) |
@@ -39,11 +39,15 @@ failure mode, add it to [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
    rule (see DECISIONS.md D1). All other source files stay under 200 lines.
 5. **Saved games are sacred.** The Android adapter and the CLI must keep old
    state, fill only missing fields, and never wipe a corrupt state file.
-6. **Privacy.** Shared-table mode is forced on phones through host-owned
-   settings; never show public seats or board there. Private cards start
+6. **Privacy.** Shared-table mode hides public seats and board on phones by
+   default, through host-owned settings. The only exception is a player's own
+   **Show the table on my phone** opt-in, off by default and stored in that
+   browser alone (DECISIONS D14). Private cards start
    covered, auto-cover on blur/background/fold/new hand, keep the toggle and
    hold-to-peek. Never publish unrevealed hole cards, seat tokens or recovery keys.
-7. **Motion.** Actions stay fast; animations short and nonblocking; respect
+7. **Motion.** Actions are sent instantly. Phone animations stay short; the
+   center display's v7 effects may be slower and dramatic but never block the
+   game, and must speed up or snap when behind (DECISIONS D13). Respect
    reduced motion; audio muted by default. Never animate stale or reconnected
    snapshots as new events.
 8. **Honest testing.** Run the suite below and verify APK build, signature and
@@ -54,7 +58,7 @@ failure mode, add it to [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 ## Quick commands
 
 ```sh
-PYTHONPATH=. python tests/test_train_poker.py          # 17 engine + HTTP tests
+PYTHONPATH=. python tests/test_train_poker.py          # 18 engine + HTTP tests
 node tests/test_browser_flow.cjs                       # 6 phones + table display
 PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
 ZXING_JAR=/path/core-3.5.3.jar PYTHONPATH=. python tests/test_v6_qr.py
