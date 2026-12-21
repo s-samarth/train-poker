@@ -1,4 +1,9 @@
 # UX and design
+
+The screens: the phone page (`/`), the center display (`/table`) and the
+Android host screen ([ANDROID.md](ANDROID.md)). Flows that use them are in
+[USER_FLOWS.md](USER_FLOWS.md).
+
 ## Principle
 Look up, not down. The interface should disappear into the social game. Make state recognizable in one glance and actual moves feel physical. No excessive celebrations or distracting chrome.
 

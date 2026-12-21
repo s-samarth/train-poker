@@ -75,7 +75,7 @@ independent of the six playing seats. The Android host still runs Termux.
 
 RECONNECTING
 - Reopen the same address in the same browser; the seat is remembered.
-- Each player's Invite/Table details includes a PRIVATE recovery key,
+- Each player's "Invite friends · table details" shows a PRIVATE recovery key,
   useful if browser storage is lost or you change the local URL.
 - If the host app stops, reopen Termux and run:
        python ~/train_poker.py
@@ -147,8 +147,9 @@ NEW GAME AND HOST CONTROLS
   creating a duplicate seat. Prior buy-ins from v2 cannot be reconstructed
   and are marked untracked until a new session starts.
 
-The application is a local HTTP game server, not an APK or an internet
-website. Use a private, password-protected hotspot with trusted friends.
+In this Termux setup the game is a local HTTP game server, not an internet
+website. (An Android APK host is also available; see README.md.) Use a
+private, password-protected hotspot with trusted friends.
 The host device can access the game state; do not use the app for money.
 
 TROUBLESHOOTING
@@ -177,9 +178,9 @@ This is not physical iOS Safari or Android Chrome testing. V2 and V3
 worked on the group's devices; V6 still needs a physical-device preflight.
 Test one hand after upgrading before relying on it during the journey.
 
-Optional developer tests (not needed for playing):
-    python test_train_poker.py
-    node test_browser_flow.cjs
+Optional developer tests (not needed for playing), from the repository folder:
+    PYTHONPATH=. python tests/test_train_poker.py
+    node tests/test_browser_flow.cjs
 The second command needs Node.js with fetch support (Node 18+).
 
 V6 SHARED TABLE AND PRIVATE CARDS

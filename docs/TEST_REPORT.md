@@ -8,3 +8,14 @@
 
 ## Device checklist
 Install APK over V5, confirm preserved data. Host hotspot and join six browsers; add iPad. Deal; verify turn and actions, hold/cover and toggle, shared screen only public board, all-in and side-pot payouts, QR, optional audio, disconnect/rejoin, screen rotation, host lock/background, turn timer off/on, mode fallback, admin reset, service restart, data off while hotspot remains on. Use virtual chips only.
+
+## Re-verification at repository import (2026-12-21)
+
+Run in a Linux cloud container (Python 3.13, Node 22, OpenJDK), not on a phone.
+
+- PASS 17 engine + HTTP tests; PASS browser-script flow; PASS 4 Android bridge tests.
+- PASS 2 QR tests with the ZXing decode active (ZXing core 3.5.3 from Maven Central, SHA-1 verified).
+- PASS `tests/VerifyJoinQr.java`: four native invite round trips, invalid IPs and codes rejected.
+- PASS engine copies identical; `releases/SHA256SUMS` matches the APK; APK contains only `lib/arm64-v8a`.
+- PASS APK v2 signing certificate SHA-256 is `d01a40da…500a6d`, matching the V5/V6 certificate above (read from the APK Signing Block; full `apksigner verify` not run).
+- NOT RUN: Gradle/APK build (no Android SDK in the container), emulator harness, physical devices.

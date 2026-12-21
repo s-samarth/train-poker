@@ -1,17 +1,64 @@
 # Technical architecture
+
+## Component map
+
+| Piece | File | Job |
+|---|---|---|
+| QR encoder + invite validation | `train_poker.py` (top section) | `join_url_from_host`, `qr_svg`: offline QR Model 2, version 3-L |
+| Poker engine | `train_poker.py` `class Table` | Deck, seats, betting, side pots, settle, timers, reset votes, ledger, snapshots |
+| Phone UI | `train_poker.py` `HTML` | Player page served at `/`: join, cards, actions, host controls |
+| Center display UI | `train_poker.py` `TABLE_HTML` | Read-only public table served at `/table` |
+| HTTP server | `train_poker.py` `Handler`, `LANServer`, `main()` | Routes, locking, rollback, persistence, CLI |
+| Android adapter | `app/src/main/python/engine_bridge.py` | Starts/stops the engine inside the app, loads and migrates saved state |
+| Android host app | `app/src/main/java/com/trainpoker/host/` | `MainActivity` (UI, addresses, QR), `HostService` (foreground service), `JoinInvite` (native invite URL) |
+| Engine copy | `app/src/main/python/train_poker.py` | Byte-identical copy of the root engine, kept in sync by `scripts/sync_engine.py` |
+
+The engine is one standard-library file on purpose; see [DECISIONS.md](DECISIONS.md) D1.
+
 ## Runtime
-Android MainActivity launches a foreground HostService; embedded Chaquopy Python starts a threaded HTTP server via engine_bridge. It holds CPU wake lock while hosting; Android power policies may still stop it. The Android host and all clients use local HTTP. No Internet backend, CDN, lobby server, WebSocket dependency or installation needed on guests. Standalone Python uses the same server.
 
-The engine owns deck, dealer, phase, turn, wagers, stack, min increment, result, logs, settings and seat tokens. A reentrant global lock protects reads/mutations. Actions carry token and revision; stale/duplicate requests are rejected; mutation rollback restores prior state on errors. Server snapshots on polling (phones 700 ms, shared table 500 ms) provide synchronized state. Ticker handles timeout and reconnect pause. Persistence writes JSON with temporary file + atomic replace, with state outside APK in app-private storage. Legacy settings merge defaults without destroying existing balances.
+Two ways to host, same engine:
 
-## HTTP contract
-- GET / — embedded phone UI; optional ?code=ABCD prefills join. GET /table — shared read-only UI.
-- POST /join — name, table code and local random nonce; returns token and own snapshot. POST /recover — code and secret recovery key.
-- GET /state?token=... — seat-specific state including own cards, legal actions, public board, audit history. Others are XX until a legitimate contested showdown.
-- GET /table/state — sanitized public state, public seats, board, current turn, phase, result, confirmed events. Does not return tokens, secret recovery, deck, legal actions or join code. Folded hands stay hidden.
-- POST /action — token, revision, kind and relevant parameters. Server authorizes game/host effects. display sets host-owned sharedTable flag (no effect on betting).
-- GET /invite and /invite.svg — local join link/QR only when host enabled shared mode and a player is seated. Validates private IPv4 and correct port; explicit invitation code is public on trusted LAN in this mode. Native QR works independently and contains code.
-- All responses no-store. QR generator is offline Model 2 version 3-L; Android native uses ZXing. State event IDs monotonic, session/hand used for animation dedup; latest event only so slow polling may miss intermediate cosmetic animations, never game actions.
+- **Android APK.** `MainActivity` starts the foreground `HostService`. It holds a
+  partial CPU wake lock, starts embedded Python (Chaquopy) and calls
+  `engine_bridge.start(filesDir, 8765)`, which runs a threaded HTTP server and a
+  0.5 s timer thread. Android power policies may still kill it.
+- **Termux / any Python 3.** `python train_poker.py [--port N] [--fresh]` runs the
+  same server; state is saved next to the script.
 
-## Deployment and limitations
-Local HTTP does not protect against malicious clients with packet sniffing, hostile host inspection or rooting. Treat as friendly private play. Do not expose port to internet. Wi-Fi hotspot must permit LAN traffic; OS-specific behavior varies, especially background service/power saving. Host app is single point of failure but persisted game can resume. Phones do not require installation. Public board remains intentionally accessible via /table even when not rendered in shared mode on phone.
+The host phone and every guest talk plain HTTP on the LAN. There is no internet
+backend, CDN, lobby server or WebSocket. Guests install nothing.
+
+## Concurrency and consistency
+
+- One reentrant global `LOCK` guards every read and mutation of the single `TABLE`.
+- Every POST deep-copies the table, applies the change, and restores the copy if
+  anything raises, so a failed action never leaves half-applied state.
+- Actions carry the seat token and the table revision (`dirty`). A stale or
+  duplicate revision is rejected, which also serialises concurrent clicks.
+- Clients poll: phones every 700 ms, the center display every 500 ms. The timer
+  thread handles turn timeouts, reconnect pauses and reset-vote expiry.
+- Every state change that bumps `dirty` is saved: JSON to a temp file, `fsync`,
+  `chmod 600`, atomic replace. Details in [DATA_MODEL.md](DATA_MODEL.md).
+- Action events carry monotonic IDs plus session and hand numbers so clients can
+  deduplicate animations. Only the latest event drives an animation, so slow
+  polling can skip a cosmetic animation but never a game action.
+
+## Invites and QR
+
+Two independent QR paths, both containing the LAN address and the public table
+code, never a player token or recovery key:
+
+- **Native (Android app):** ZXing renders `JoinInvite.joinUrl()`. Accepts only
+  RFC 1918 addresses (10/8, 172.16/12, 192.168/16), port fixed at 8765.
+- **Web (`/invite`, center display):** `join_url_from_host` builds the URL from
+  the request's Host header. Also accepts link-local 169.254/16 and CGNAT
+  100.64/10. Served only when shared-table mode is on and someone has joined.
+
+## Deployment limits
+
+Local HTTP does not protect against packet sniffing, a hostile host, or a rooted
+phone. Treat it as friendly private play and never expose the port to the
+internet. The hotspot must allow device-to-device traffic (no client isolation).
+The host is a single point of failure, but the saved game resumes. The public
+board stays reachable at `/table` even when phones are not in shared mode.

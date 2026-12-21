@@ -2,8 +2,13 @@
 
 This is the Android host source project. The project uses Gradle 8.9, JDK 17, Android SDK platform 35,
 build-tools 35.0.0 and Python 3.11. It embeds the V6 engine and all
-runtime components. A signed debug APK is delivered separately for private testing.
+runtime components. The signed debug APK for private use is in `releases/`.
 Android Studio's graphical IDE is not required for this command-line build.
+
+Source map: `MainActivity` (host screen, address list, QR, share),
+`HostService` (foreground service, wake lock, starts/stops the engine),
+`JoinInvite` (validates the guest invite URL), `engine_bridge.py` (Python
+lifecycle and saved-state migration). See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## First build (computer with internet)
 
@@ -22,12 +27,12 @@ APKs menu once Gradle has synced; exact menu labels vary by Android Studio versi
 
 Expected output: app/build/outputs/apk/debug/app-debug.apk
 
-Alternatively, the included GitHub Actions workflow can assemble an APK in a
-private repository with Actions enabled. Push the **contents of this folder**
-to a repository and run the "Train Poker Android preview" workflow. Download
-the action artifact and extract app-debug.apk. That workflow has not been run
-by the author. Debug signing is for private-device testing. For repeatable
-updates, use the same release signing key on every build (do not publish it).
+Alternatively, the "Train Poker Android preview" GitHub Actions workflow
+assembles an APK on every pull request (or by manual dispatch). Download the
+run's artifact and extract app-debug.apk. The workflow had not been run before
+this repository was created. Its APK uses the runner's debug key, so it cannot
+update an existing install of the committed APK. For repeatable updates, use the
+same signing key on every build (never publish it).
 
 ## Playing
 
@@ -80,11 +85,7 @@ deadline in software CPU emulation without KVM. Physical hotspot/IP
 discovery, Android/iPhone interoperability, and native runtime behavior
 remain device-validation requirements; no claim of physical testing is made.
 
-Run locally (Python and Node available):
-    PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
-    PYTHONPATH=app/src/main/python python tests/test_train_poker.py
-    node tests/test_browser_flow.cjs
-    PYTHONPATH=. python tests/test_v6_qr.py
+Run the automated suite as described in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 The included tests/test_android_emulator.py is an Android runtime harness.
 WARNING: it installs the debug APK and clears Train Poker's data on the

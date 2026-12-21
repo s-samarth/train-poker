@@ -1,0 +1,66 @@
+# Decisions
+
+Key decisions with the alternatives rejected. D1–D11 were made before this
+repository existed; their reasons are reconstructed from the V6 docs and code,
+not from a contemporaneous record. Add new decisions at the bottom.
+
+### D1. One standard-library Python file for the engine, server and UI
+- **Chosen:** `train_poker.py` holds the QR encoder, engine, HTTP server and both
+  HTML pages. No pip packages.
+- **Why:** Termux hosts install by copying one file into Downloads; the Android
+  app embeds the same file byte-for-byte.
+- **Rejected:** a package split into modules (breaks the one-file Termux install
+  and the byte-identical Android copy); third-party web frameworks (needs pip on a
+  phone, offline).
+- **Cost:** a 1,200-line file, exempt from the 200-line rule.
+
+### D2. HTTP polling, not WebSockets
+- **Chosen:** phones poll every 700 ms, the center display every 500 ms.
+- **Rejected:** WebSockets/SSE: the standard library has no WebSocket server,
+  and polling survives flaky hotspot reconnects without session logic.
+
+### D3. Host phone is the server; guests use a browser
+- **Rejected:** a native app for every player (iPhones would need App Store
+  distribution); a cloud server (no internet on trains); Bluetooth (iOS Safari has
+  no Web Bluetooth, and it was listed as a non-goal).
+
+### D4. Server-authoritative state with revision numbers and rollback
+- **Chosen:** every action carries the table revision; stale ones are rejected;
+  failed mutations restore a deep copy.
+- **Rejected:** client-side game logic or optimistic updates: a slow phone could
+  double-act or desync chips.
+
+### D5. Embed Python in the Android app (Chaquopy)
+- **Rejected:** rewriting the engine in Java/Kotlin, which would mean two
+  engines to keep rule-identical; Termux only (too many setup steps for most hosts).
+
+### D6. QR invites carry only the public table code
+- **Rejected:** putting a seat token in the QR: anyone who sees the screen could
+  take the seat. Seat recovery uses a separate private key.
+
+### D7. Shared-table mode is a host-owned presentation setting
+- **Chosen:** the host flips all phones at once; it never changes the hand.
+- **Rejected:** a per-phone preference: one player could keep the full board
+  while others rely on the iPad, and the experience would be inconsistent.
+
+### D8. Private cards covered by default
+- **Rejected:** always-visible cards: on a train, neighbours see screens.
+
+### D9. Debug-signed APK for private sideloading
+- **Rejected:** Play Store release (out of scope for a friends-only tool); a
+  release key in the repo (a secret). Consequence: a build signed with a
+  different debug key cannot update an existing install in place.
+
+### D10. Never wipe a corrupt state file
+- **Rejected:** auto-reset on load failure: it would silently erase balances.
+  Startup fails with a message instead, and the user decides.
+
+### D11. Turn timer off by default
+- **Rejected:** a default timer: friends at a table talk between moves, and a
+  timeout fold feels hostile. Disconnects are handled by reconnect grace instead.
+
+### D12. Ship the APK inside the repository (2026-12-21)
+- **Chosen:** keep `releases/Train_Poker_v6_ARM64.apk` (about 20 MB) plus
+  `SHA256SUMS` in git, as delivered.
+- **Rejected for now:** a GitHub Release asset only. That keeps the git history
+  small, and is the better home once there is more than one release.
