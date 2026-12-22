@@ -83,7 +83,11 @@ hardware acceleration) and in GitHub Actions. No physical device.
 - PASS in-app update on an Android 11 emulator (`test_android_update.py`): silent while a
   release has no files, damaged file refused, wrong signing key refused with the reason,
   **Later**, then 7.9.0 to 8.0.0 in place with the saved table kept. Hosting, table code
-  and QR address worked in the same run. The `update` CI job repeats it on Android 14.
+  and QR address worked in the same run. The `update` CI job repeats both on Android 14.
+- PASS six simulated phones and a table display play a full game against the installed app
+  over adb (`test_android_emulator.py`), with stop, restart, screen off and force-stop
+  keeping the same table. First real run: earlier versions of this harness tested a server
+  on the computer instead (BUILD_LOG FM#19).
 - PASS a tap right after a flick: 0 of 46 lost (15 of 17 before the fix, BUILD_LOG FM#18).
 - NOT VERIFIED: a physical Android phone, iPhone or iPad; the update from the real GitHub
   release with the real key (first possible with the release after v8.0.0); phone makers'

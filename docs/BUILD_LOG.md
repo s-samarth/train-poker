@@ -137,3 +137,9 @@ stop the glide and sends no `click`: finger down and up arrive, the button does 
 a stress run 15 of 17 taps right after a flick were lost. It looked like a flaky test at
 first. **Fix:** on the play screen `touchmove` is cancelled, so no glide ever starts (0 of
 46 lost). **Lesson:** log what the page received before calling a UI test flaky.
+
+### FM#19: the emulator harness never played against the app
+`test_android_emulator.py` passes a port to the browser flow, which ignored it and tested
+its own server on the computer. So the harness, delivered with v6, could not have passed
+its next check. **Fix:** the flow honours `TRAIN_POKER_TEST_PORT`, and the harness checks
+that six players exist in the app afterwards.

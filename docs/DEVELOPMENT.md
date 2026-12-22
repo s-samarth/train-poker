@@ -64,7 +64,7 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`. Version lives in
 pull requests, pushes to `main` and manual dispatch: engine sync check, bridge
 tests, engine tests, browser flow, update decisions, the no-scroll check in Chrome,
 Gradle debug build, QR decode, then uploads the APK as an artifact. A second job boots an
-Android 14 emulator and runs the in-app update test. A CI-built APK is signed with the runner's debug key, so
+Android 14 emulator, runs the in-app update test and then a six-phone game against the app. A CI-built APK is signed with the runner's debug key, so
 it cannot update an install of the committed release APK (BUILD_LOG FM#5).
 
 ## Releasing (v8 onwards)

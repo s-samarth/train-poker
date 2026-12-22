@@ -3,8 +3,9 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto').webcrypto,cp=require('child_process'),os=require('os'),path=require('path');
 const source=path.resolve(__dirname,'..','train_poker.py'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'train-poker-ui-'));
 fs.copyFileSync(source,path.join(dir,'train_poker.py'));
-const port=18901,base='http://127.0.0.1:'+port;
-const server=cp.spawn('python',[path.join(dir,'train_poker.py'),'--port',String(port)],{stdio:'ignore'});
+// TRAIN_POKER_TEST_PORT plays against a server that is already running: the Android app, over adb forwarding.
+const external=Number(process.env.TRAIN_POKER_TEST_PORT)||0,port=external||18901,base='http://127.0.0.1:'+port;
+const server=external?{kill(){}}:cp.spawn('python',[path.join(dir,'train_poker.py'),'--port',String(port)],{stdio:'ignore'});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function eventually(check){for(let n=0;n<180;n++){if(await check())return;await delay(25)}throw Error('Timed out')}
 function client(storage=new Map(),search=''){
@@ -60,7 +61,9 @@ function sharedViewer(tableScript){
   const pref=clients[2],revView=host().read().revision;assert(pref.node('game').classList.contains('rest'));await pref.run("$('menubtn').onclick()");
   assert(pref.node('game').classList.contains('menu'));assert(clients[3].node('game').classList.contains('rest'));await all();assert.equal(host().read().revision,revView);await pref.run("$('menubtn').onclick()");
   // A seated player can fetch the join QR without shared mode when the address is shareable; strangers cannot.
-  assert.equal((await fetch(base+'/invite')).status,403);assert.equal((await fetch(base+'/invite?token='+'0'.repeat(32))).status,403);assert.equal((await fetch(base+'/invite?token='+privateToken)).status,400);
+  assert.equal((await fetch(base+'/invite')).status,403);assert.equal((await fetch(base+'/invite?token='+'0'.repeat(32))).status,403);{ const r=await fetch(base+'/invite?token='+privateToken); // Only the app knows the phone's hotspot address.
+    if(external){const text=await r.text();assert.equal(r.status,200,text);assert.match(JSON.parse(text).joinUrl,/^http:\/\/(?!127)\d+\.\d+\.\d+\.\d+:8765\/\?code=/);assert(!text.includes(privateToken))}
+    else assert.equal(r.status,400); }
 
   // Configure using the actual form fields, not direct API.
   let h=host();h.node('mode').value='casual';h.node('starting').value='2000';h.node('smallblind').value='10';h.node('bigblind').value='20';h.node('increase').value='0';h.node('timer').value='0';h.node('rebuy').checked=true;h.node('latejoin').checked=true;

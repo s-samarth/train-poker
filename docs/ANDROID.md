@@ -101,10 +101,10 @@ public or loopback guest IPs and malformed codes. The bridge tests cover
 six clients, stop/restart, saved cards and pot, legacy settings migration,
 port conflict, and corrupt state preservation.
 
-The previous Android 35 x86_64 AOSP emulator boot attempt exceeded its
-deadline in software CPU emulation without KVM. Physical hotspot/IP
-discovery, Android/iPhone interoperability, and native runtime behavior
-remain device-validation requirements; no claim of physical testing is made.
+Since v8 the app also runs on an Android emulator: hosting, a six-phone game, stop,
+restart, force-stop and the in-app update. Physical hotspot/IP discovery and
+Android/iPhone interoperability remain device-validation requirements; no claim of
+physical testing is made.
 
 Run the automated suite as described in [DEVELOPMENT.md](DEVELOPMENT.md).
 

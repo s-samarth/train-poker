@@ -53,6 +53,7 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   update:
+    name: update and play on Android
     # Installs an older build on a real Android system, publishes a fake release and updates through the app.
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -95,6 +96,8 @@ jobs:
           pgrep -f 'qemu-system.*-avd update' > /dev/null || { echo "::error::The emulator did not start."; cat "$RUNNER_TEMP/emulator.log"; exit 1; }
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           OLD_APK="$RUNNER_TEMP/old.apk" NEW_APK="$RUNNER_TEMP/new.apk" BAD_APK="$RUNNER_TEMP/bad.apk" python -u tests/test_android_update.py
+      - name: Six phones play against the app itself, then stop, restart and force-stop
+        run: TRAIN_POKER_APK="$RUNNER_TEMP/new.apk" python -u tests/test_android_emulator.py
       - name: What the phone showed
         if: failure()
         run: |

@@ -35,7 +35,7 @@ def snapshot():
         return json.load(resp)
 print('Waiting for Android boot...',flush=True)
 wait_for(lambda: shell('getprop','sys.boot_completed',check=False,timeout=10)=='1',360,'Android boot')
-print('PASS Android 35 emulator booted:',shell('getprop','ro.build.version.release'),flush=True)
+print('PASS Android emulator booted:',shell('getprop','ro.build.version.release'),flush=True)
 if shell('getprop','ro.kernel.qemu') != '1': raise SystemExit('This test clears the app data; run it ONLY on a disposable Android emulator.')
 if not apk.is_file(): raise SystemExit('Build the APK before testing')
 print(run('install','-r',str(apk),timeout=100),flush=True)
@@ -56,7 +56,7 @@ assert snapshot()['phase']=='lobby'
 print('PASS server reachable from background',flush=True)
 env=os.environ.copy();env['TRAIN_POKER_TEST_PORT']='18765'
 subprocess.run(['node',str(root/'tests/test_browser_flow.cjs')],env=env,check=True,timeout=160)
-before=snapshot();assert before['session']==3 and len(before['players'])==6
+before=snapshot();assert before['session']>1 and len(before['players'])==6
 print('PASS six browser clients + shared table against APK server',flush=True)
 shell('am','start','-n',pkg+'/.MainActivity')
 tap_text('Stop hosting')
@@ -72,7 +72,7 @@ assert after['session']==before['session'] and [(p['name'],p['stack']) for p in 
 print('PASS native restart preserved game state',flush=True)
 shell('input','keyevent','KEYCODE_SLEEP')
 time.sleep(4)
-assert snapshot()['session']==3
+assert snapshot()['session']==before['session']
 print('PASS server responds while screen off',flush=True)
 shell('input','keyevent','KEYCODE_WAKEUP')
 shell('wm','dismiss-keyguard',check=False)
@@ -80,6 +80,6 @@ shell('am','force-stop',pkg)
 wait_for(is_stopped,40,'force-stop')
 shell('am','start','-n',pkg+'/.MainActivity')
 tap_text('2. Host game')
-assert wait_for(snapshot,100,'force-stop recovery')['session']==3
+assert wait_for(snapshot,100,'force-stop recovery')['session']==before['session']
 print('PASS force-stop recovery retained session',flush=True)
 print('ANDROID EMULATOR E2E PASSED',flush=True)
