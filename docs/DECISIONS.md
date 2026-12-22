@@ -119,3 +119,45 @@ not from a contemporaneous record. Add new decisions at the bottom.
 - **Rejected:** one long page (the user found it hard to manage and it broke the
   feeling of holding cards); separate URLs (a reload would lose peek state and
   needs no extra route).
+
+### D19. A hand is one screen; the page never scrolls while playing (2026-12-22)
+- **Chosen:** play, lobby and result screens are fixed to the visible phone and the card
+  canvas flexes to fit. One action row, one peek row. Rare controls live in **Menu**.
+  Measured before: a hand needed 964 to 1,365 px on phones showing 553 to 730 px. The
+  user called it horrible to scroll while a room is playing. Supersedes the layout
+  parts of D18; the play / results split stays. A CI test enforces it.
+- **Removed:** the duplicate chip pills, the typed amount bar, the second action panel and
+  Handheld view (the compact band replaces both table views).
+- **Rejected:** smaller controls on a scrolling page (still loses the turn off screen);
+  removing the canvas (the user likes the chips and cards); tabs (hides the one
+  thing you need behind a tap).
+- **Unchanged:** every game rule, the two raise modes and their default.
+
+### D20. The phone resends a tap once if the table moved under it (2026-12-22)
+- **Chosen:** the server still rejects an old revision. The phone then refetches and
+  sends again only if hand, turn, board, legal amounts and own stack are identical;
+  otherwise it says the table changed.
+- **Rejected:** loosening the server's revision check (frozen game logic, and it is what
+  prevents double bets); always retrying (could call an amount you never saw).
+
+### D21. The Android app updates itself from GitHub Releases (2026-12-22)
+- **Chosen:** requested by the user, so nobody uninstalls again. One optional internet
+  call, the only exception to the offline rule. Android's own installer does the work
+  and verifies the signature; the app adds a checksum and clear messages.
+- **Rejected:** Play Store (account, fee, review, for a handful of friends); updating only the
+  game file without the APK (would run unsigned downloaded code); forced updates
+  (could break a trip); silent install (Android's question is the right safeguard).
+
+### D22. Releases must be signed with the stable key (2026-12-22)
+- **Chosen:** `scripts/setup_signing.sh` makes the key once and stores it in GitHub
+  secrets. The release workflow fails without it, or if tag and version differ.
+  Supersedes D16's fallback to a throwaway key.
+- **Rejected:** a public debug key in the repo (anyone could build an "update" that
+  installs over ours); asking players to handle keys (they never need to).
+
+### D23. The join QR is shown, not hidden behind a button (2026-12-22)
+- **Chosen:** the app shows the QR for the best address as soon as hosting starts, and the
+  host's in-game lobby shows it too. Interfaces are excluded by name (mobile data,
+  VPN) instead of allowed by name, since makers name the hotspot differently.
+- **Rejected:** guessing an address when none is found (a QR that opens nothing is worse
+  than the hint to turn the hotspot on).

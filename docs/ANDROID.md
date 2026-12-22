@@ -1,18 +1,32 @@
-# Train Poker Android host (v7)
+# Train Poker Android host (v8)
 
-**Players:** download the APK from GitHub Releases; see the [README](../README.md).
-v7 release APKs are built by CI per ABI and signed with the repository's
-release key if its secrets are set ([DEVELOPMENT.md](DEVELOPMENT.md#releasing-v7-onwards)).
-v7 cannot install over v6 (different signing key): uninstall v6 first, which
-clears its saved table. Builds after v7 update in place as long as the same key
-is used.
+**Players:** download the APK from GitHub Releases once; see the [README](../README.md).
+Release APKs are built by CI per ABI and signed with the repository's release key
+([DEVELOPMENT.md](DEVELOPMENT.md#releasing-v8-onwards)). From version 8 on the app
+updates itself in place. Version 7 and older were signed with other keys: uninstall
+once first, which clears their saved table.
+
+## In-app updates
+
+| Step | Where | Notes |
+|---|---|---|
+| Ask GitHub for the newest release | `UpdateClient.latest` | On opening the app, not while hosting; silent when offline. HTTPS, no user data |
+| Is it for this phone? | `Release.choose` | Higher version number, matching processor, checksum listed. A release whose files are still building is ignored |
+| Prompt | `UpdateFlow` | **Later** is remembered per version; the gold button and **Check for updates** stay |
+| Permission | `UpdateFlow.begin` | `REQUEST_INSTALL_PACKAGES`; Android 8+ needs "Allow from this source" once |
+| Verify | `UpdateClient.download`, `UpdateInstaller.problem` | SHA-256, package name, version code, same signing certificate |
+| Install | `UpdateInstaller.install` | `PackageInstaller` session; Android asks and checks the signature itself |
+
+The address is the `update_api` resource. Only test builds override it
+(`-PpokerUpdateApi`), never a release.
 
 This is the Android host source project. The project uses Gradle 8.9, JDK 17, Android SDK platform 35,
 build-tools 35.0.0 and Python 3.11. It embeds the V6 engine and all
 runtime components. The signed debug APK for private use is in `releases/`.
 Android Studio's graphical IDE is not required for this command-line build.
 
-Source map: `MainActivity` (host screen, address list, QR, share),
+Source map: `MainActivity` (host screen), `Ui` (widgets and QR image),
+`LanAddresses` (which address friends can reach), `Update*` and `Release` (above),
 `HostService` (foreground service, wake lock, starts/stops the engine),
 `JoinInvite` (validates the guest invite URL), `engine_bridge.py` (Python
 lifecycle and saved-state migration). See [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -37,8 +51,7 @@ Expected output: app/build/outputs/apk/debug/app-debug.apk
 
 Alternatively, the "Train Poker Android preview" GitHub Actions workflow
 assembles an APK on every pull request (or by manual dispatch). Download the
-run's artifact and extract app-debug.apk. The workflow had not been run before
-this repository was created. Its APK uses the runner's debug key, so it cannot
+run's artifact and extract app-debug.apk. Its APK uses the runner's debug key, so it cannot
 update an existing install of the committed APK. For repeatable updates, use the
 same signing key on every build (never publish it).
 
@@ -47,12 +60,12 @@ same signing key on every build (never publish it).
 1. Stop the old Termux host first (same port 8765).
 2. Install the built V6 APK (ARM64 for the provided small build). Android may ask to allow installs for the
    file manager that opens it. Only sideload your own trusted build.
-3. Open Train Poker and tap Host game, enable the Android hotspot, then tap
-   Play on this phone. The app serves the existing browser game on localhost.
-4. Friends connect to the hotspot. Select the correct local address and
-   share it or show the host's QR. The invitation URL contains the table code,
-   so friends only enter their name. On phones which don't expose the hotspot
-   interface to apps, tap Use router address manually and enter the Router/Gateway
+3. Open Train Poker, turn on the hotspot, tap Host game, then Play on this phone.
+   The app serves the browser game on localhost.
+4. Friends connect to the hotspot and scan the QR on the host's screen (or in the
+   game lobby). It contains the table code, so friends only enter their name. On
+   phones which don't expose the hotspot interface to apps, tap
+   QR not working? Type the address and enter the Router/Gateway
    IP shown in a connected friend's Wi-Fi details. No guest QR uses localhost.
 5. For shared-table play, open the iPad display link ending in /table in the
    iPad's browser. Select shared-table mode in the host's game controls. All

@@ -5,10 +5,10 @@ import java.util.Locale;
 /** The only URLs offered as guest invitations by the native host. */
 final class JoinInvite {
     private final String origin;
-    final String code;
+    final String code, ip;
 
     JoinInvite(String routerIp, String tableCode) {
-        String ip = routerIp.trim();
+        ip = routerIp.trim();
         String[] fields = ip.split("\\.", -1);
         if (fields.length != 4) throw new IllegalArgumentException("Enter a private IPv4 hotspot address.");
         int[] octets = new int[4];

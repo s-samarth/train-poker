@@ -65,3 +65,23 @@ Run in a Linux cloud container (Python 3.13, Node 22, headless Chromium via Play
   from empty felt, the rack area and the turn bar; touches on cards and on a
   stacked bet do not scroll; swiping the cards up arms Fold without folding;
   tapping Fold then folds. No page errors. Not verified on a real phone.
+
+## v8.0 verification (2026-12-22)
+
+Run in a Linux cloud container (headless Chromium, Android 11 emulator without
+hardware acceleration) and in GitHub Actions. No physical device.
+
+- PASS the poker engine (`class Table`) is identical to v7.2 when compared as parsed code.
+- PASS 19 engine + HTTP tests, 4 bridge tests, 2 QR tests, engine copies identical,
+  `VerifyJoinQr`, `VerifyUpdate` (version order, file choice, checksum rule, hotspot address).
+- PASS browser-script flow, now also: menu, number pad, throw wording, invite for seated
+  players only, a stale tap resent safely and refused when the table really changed.
+- PASS `test_phone_fit.cjs`: lobby, hand, raise sheet, stacked chips, flop and result fit
+  375x553, 360x620, 390x664, 412x730, 430x760 and 740x340, with and without an iPad.
+- PASS `setup_signing.sh` against a stand-in for GitHub: Java and `apksigner` accept the
+  key, a second run keeps it, a missing backup is not replaced.
+- In-app update on real Android (`test_android_update.py`): runs in CI on every pull
+  request; see the `update` job of the pull request that merged v8.
+- NOT VERIFIED: a physical Android phone, iPhone or iPad; the update from the real GitHub
+  release with the real key (first possible with the release after v8.0.0); phone makers'
+  own install screens; hotspot address choice on real hotspots.

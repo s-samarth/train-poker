@@ -15,6 +15,15 @@ class ServiceServer(game.LANServer):
     daemon_threads = False
     block_on_close = True
 
+def lan_hosts():
+    """The phone's hotspot/Wi-Fi addresses, best first; empty when not running inside the app."""
+    try:
+        from java import jclass
+        found = str(jclass("com.trainpoker.host.LanAddresses").joined())
+    except Exception:  # No Java (tests) or no network: the lobby then says to turn the hotspot on.
+        return []
+    return [host for host in found.split(",") if host]
+
 def start(state_dir, port=8765):
     global _server, _stop, _worker, _ticker
     port = int(port)
@@ -27,6 +36,7 @@ def start(state_dir, port=8765):
         state.mkdir(parents=True, exist_ok=True)
         server = ServiceServer(("0.0.0.0", port), game.Handler)
         stop = threading.Event()
+        game.LAN_HOSTS = lan_hosts
         try:
             with game.LOCK:
                 game.TABLE = game.Table()

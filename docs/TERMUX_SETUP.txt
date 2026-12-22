@@ -63,9 +63,9 @@ OPTIONAL SHARED TABLE (iPad, tablet or laptop)
    Replace the example IP with the actual Android hotspot address.
 3. Turn the tablet into landscape and place it at the center of the table.
    Consider keeping its screen awake while playing.
-4. Players still join on their phones at the normal game address. Tap
-   Handheld view to show a compact personal hand, chips and betting controls.
-   Tap Full table view to return to the normal full game interface.
+4. Players still join on their phones at the normal game address. In the
+   lobby the host sets "iPad in the middle" to Yes, so phones show only their
+   own cards, chips and buttons. Menu > Switch to phone-only mode undoes it.
 The display shows community cards, stacks, bets, pot, current turn, action
 announcements and showdown results. It never occupies a seat and does not
 need a name, code or login. Private hole cards are not sent to the display

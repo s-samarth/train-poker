@@ -26,6 +26,8 @@ def tap_text(text):
             if n.attrib.get('text','').casefold()==text.casefold() and n.attrib.get('enabled')=='true':
                 x1,y1,x2,y2=map(int,re.findall(r'\d+',n.attrib['bounds']))
                 return (str((x1+x2)//2),str((y1+y2)//2))
+        # Not on screen: the lower buttons are below the fold on a small phone.
+        shell('input','swipe','160','500','160','250','300')
     coords=wait_for(find,70,'finding '+text)
     shell('input','tap',*coords)
 def snapshot():
@@ -42,7 +44,7 @@ shell('pm','grant',pkg,'android.permission.POST_NOTIFICATIONS',check=False)
 shell('input','keyevent','KEYCODE_WAKEUP')
 shell('wm','dismiss-keyguard',check=False)
 shell('am','start','-n',pkg+'/.MainActivity')
-tap_text('Host game')
+tap_text('2. Host game')
 run('forward','tcp:18765','tcp:8765')
 s=wait_for(snapshot,100,'local HTTP server startup')
 assert s['phase']=='lobby' and len(s['players'])==0
@@ -64,7 +66,7 @@ def is_stopped():
     except OSError:return True
 wait_for(is_stopped,60,'native stop')
 print('PASS native Stop hosting closed the server',flush=True)
-tap_text('Host game')
+tap_text('2. Host game')
 after=wait_for(snapshot,100,'native restart')
 assert after['session']==before['session'] and [(p['name'],p['stack']) for p in after['players']]==[(p['name'],p['stack']) for p in before['players']]
 print('PASS native restart preserved game state',flush=True)
@@ -77,7 +79,7 @@ shell('wm','dismiss-keyguard',check=False)
 shell('am','force-stop',pkg)
 wait_for(is_stopped,40,'force-stop')
 shell('am','start','-n',pkg+'/.MainActivity')
-tap_text('Host game')
+tap_text('2. Host game')
 assert wait_for(snapshot,100,'force-stop recovery')['session']==3
 print('PASS force-stop recovery retained session',flush=True)
 print('ANDROID EMULATOR E2E PASSED',flush=True)

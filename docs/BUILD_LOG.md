@@ -109,3 +109,24 @@ cards was read as swipe-to-fold. **Fix:** `touch-action: pan-y`, and a
 non-passive `touchstart` that cancels scrolling only on cards, rack chips and
 the stacked bet; the card swipe now only arms Fold. Headless Chromium ignores
 `Input.synthesizeScrollGesture`; test scrolling with `Input.dispatchTouchEvent`.
+
+## 2026-12-22: v8 one-screen phone, in-app updates
+
+- Phone page rebuilt around fixed screens (D19), updater (D21), stable signing (D22),
+  QR on screen (D23).
+
+### FM#15: taps thrown away as "Table updated"
+Phones poll every 0.7 s. If anyone joined or reconnected in that window, the host
+rejected the next tap as out of date and the player had to notice and tap again. Found as
+a flaky test of **Start game**. **Fix:** one safe resend (D20).
+
+### FM#16: a failing browser test left its server running
+`Promise.all` returned on the first failure, the process ended, and the other game's
+server stayed on its fixed port, so the next run joined a half-played table. **Fix:**
+`Promise.allSettled` and a free port per run.
+
+### FM#17: a throwaway-signed release would strand the updater
+A release without signing secrets used to succeed with a random key. Phones would then
+offer an update that Android always refuses. **Fix:** the release workflow stops first
+(D22), and the app explains a key mismatch instead of failing silently.
+FM#14's scroll workaround is gone: nothing scrolls, so the canvas keeps every touch.

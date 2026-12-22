@@ -673,185 +673,269 @@ class Table:
                     voided=self.voided,sb=self.sb,bb=self.bb,mode=self.settings.get('mode','standard'),sharedTable=self.settings.get('sharedTable',False),revision=self.dirty)
 
 HTML = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101b17"><title>Train Poker</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101a16"><title>Train Poker</title>
 <style>
-:root{color-scheme:dark;--bg:#131d1a;--panel:#20312b;--felt:#126044;--edge:#4b6e5b;--green:#b6eb9a;--gold:#ffcb69;--dim:#b4c4bc;--text:#f5f9f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,input{font:inherit}main{max-width:740px;margin:auto;padding:15px 12px max(20px,env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h1{font-size:21px;letter-spacing:1px; margin:0}header small{font-size:11px;color:var(--dim);letter-spacing:1.7px}h2{margin:0 0 8px;font-size:19px}h3{margin:5px 0;font-size:14px}.badge{padding:6px 9px;border-radius:20px;background:#293e32;color:var(--green);font-size:12px;font-weight:700}.badge.off{color:var(--gold);background:#423a27}.panel{background:var(--panel);border:1px solid #35473e;border-radius:18px;padding:16px;margin:10px 0}.dim{color:var(--dim)}.small{font-size:13px}.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}input{background:#121e18;border:1px solid #52655b;color:white;border-radius:9px;padding:12px;width:100%;min-width:0}input:focus{outline:2px solid var(--green)}label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}button{border:0;border-radius:11px;padding:12px 13px;cursor:pointer;background:#364c3e;color:#f5f9f4;font-weight:750;min-height:44px}button.primary{background:var(--green);color:#172615}button.warn{background:#6a393c;color:#ffe9e9}button.gold{background:var(--gold);color:#342808}button:disabled{opacity:.35;cursor:default}button.full{width:100%}.table{border:5px solid #344a40;border-radius:26px;background:radial-gradient(ellipse at 50% 25%,#1d8158,#0e5038 75%);box-shadow:inset 0 0 0 2px #327d5d,inset 0 -6px 18px #092b23bb;padding:12px 8px}.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.seat{min-width:0;min-height:97px;border:1px solid #65917c;background:#133c2ee6;border-radius:11px;padding:8px 6px;position:relative;overflow:hidden}.seat.active{border:2px solid var(--gold);box-shadow:0 0 10px #ffcb6944;padding:7px 5px}.seat.you{background:#234b35}.seat.folded{opacity:.55}.seat.empty{background:#11523899;border-style:dashed;color:#b5d8c5;display:grid;place-content:center;font-size:12px}.seat-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.stack{font-size:13px;font-variant-numeric:tabular-nums;color:#fbe9a9}.tag{font-size:10px;color:#c3e3c6;margin-left:3px}.action{font-size:11px;color:#cfe0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cards{display:flex;gap:5px;align-items:center;justify-content:center}.card{background:#f9f8f1;color:#1e2924;width:clamp(39px,12.5vw,64px);height:clamp(57px,17vw,86px);border-radius:7px;border:1px solid #fff8;box-shadow:0 2px 3px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:23px;line-height:1.04}.card.red{color:#c53f3c}.card span{font-size:20px}.card.back{background:repeating-linear-gradient(45deg,#284b61 0,#284b61 4px,#3f687b 4px,#3f687b 7px);color:#d4e3e2;border:2px solid #d4e3e2}.card.empty{background:#0e412d74;color:#93c2a7;box-shadow:none;border:1px dashed #6a9e80}.cards.mini{justify-content:flex-start;gap:3px;margin:5px 0}.mini .card{width:24px;height:31px;border-radius:4px;font-size:12px}.mini .card span{font-size:11px}.table-center{text-align:center;padding:15px 1px 18px}.pot{font-size:28px;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums;margin:3px 0 12px}.phase{font-size:12px;color:#d7ede0;text-transform:uppercase;letter-spacing:1.3px}.own{display:flex;gap:12px;align-items:center;justify-content:center;padding:8px 0}.own .card{width:56px;height:76px}.controls{display:flex;gap:7px;margin-top:10px}.controls button{flex:1;padding:12px 6px}.raise{display:flex;gap:7px;margin-top:8px}.raise input{flex:1} .result{color:var(--green);font-weight:700}.log{font-size:12px;color:var(--dim);line-height:1.5;max-height:100px;overflow:auto}.err{color:#ffd1be;background:#593b30;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}.info{font-size:14px;color:var(--dim);line-height:1.5}.code{font-size:25px;font-weight:900;letter-spacing:5px;color:var(--gold)}.url{word-break:break-all;font-size:13px;color:#b9f0c6}details summary{cursor:pointer;color:#cae5d1;font-size:13px}#join{max-width:480px;margin:12vh auto 0}.hero{font-size:37px;line-height:1.05;margin:0 0 15px;color:var(--green);font-weight:850;letter-spacing:-1px}.hide{display:none!important}
-@media(max-width:360px){main{padding:10px 7px}.seat{padding:6px 4px}.seat.active{padding:5px 3px}.seat-name,.stack{font-size:12px}.cards{gap:3px}.controls button{font-size:13px}}
-.seat.winner{border:2px solid var(--gold);padding:7px 5px;background:#285333}.bet{color:#d1e3d5;font-size:11px}.payout{padding:8px 0;border-bottom:1px solid #405b4a}.payout:last-child{border:0}.winner-cards .card{border:2px solid var(--gold);width:28px;height:37px}.quick{flex:1;font-size:13px;min-height:35px;padding:6px}.subtle{background:#2a3930;color:#b9d1be}.historyhand{padding:8px 0;border-bottom:1px solid #405b4a}.historyhand:last-child{border:0}.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.settingsgrid select{width:100%;padding:12px;background:#121e18;color:white;border:1px solid #52655b;border-radius:9px;font:inherit}.settingsgrid label{margin:0 0 4px}.disconnected #actionpanel{opacity:.65}.sending #actionpanel button{opacity:.65;pointer-events:none}.recovery{border-top:1px solid #48614f;padding-top:10px;margin-top:12px}.recovery strong{font-family:monospace;letter-spacing:2px;color:var(--gold);font-size:17px}.statuslabel{font-size:12px;color:var(--dim)}
+:root{color-scheme:dark;--bg:#101a16;--panel:#1d2d26;--line:#35473e;--green:#b6eb9a;--gold:#ffcb69;--dim:#b4c4bc;--text:#f5f9f4;--gap:6px}
+*{box-sizing:border-box}html,body{overscroll-behavior:none}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit}main{max-width:620px;margin:auto;padding:12px 12px max(20px,env(safe-area-inset-bottom))}.hide{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}h1{font-size:20px;letter-spacing:1px;margin:0}h2{margin:0 0 8px;font-size:19px}h3{margin:0 0 6px;font-size:15px}
+.badge{padding:6px 9px;border-radius:20px;background:#293e32;color:var(--green);font-size:12px;font-weight:700}.badge.off{color:var(--gold);background:#423a27}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.dim{color:var(--dim)}.small{font-size:13px}.info{font-size:14px;color:var(--dim);line-height:1.5}
+.row{display:flex;gap:8px;align-items:center}.between-row{justify-content:space-between}.wrap{flex-wrap:wrap}
+input,select{background:#121e18;border:1px solid #52655b;color:#fff;border-radius:10px;padding:12px;width:100%;min-width:0;font-size:16px}input:focus,select:focus{outline:2px solid var(--green)}label{font-size:13px;color:var(--dim);display:block;margin:10px 0 4px}
+button{border:0;border-radius:13px;padding:11px 13px;cursor:pointer;background:#364c3e;color:#f5f9f4;font-weight:750;min-height:46px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{filter:brightness(1.18)}button:focus-visible{outline:3px solid #fff}
+button.primary{background:var(--green);color:#172615}button.warn{background:#6a393c;color:#ffe9e9}button.gold{background:var(--gold);color:#2b1f05}button.subtle{background:#2a3930;color:#c6dccb}button.full{width:100%}button:disabled{opacity:.4;cursor:default}
+details summary{cursor:pointer;color:#dcefe0;font-size:15px;font-weight:650;padding:6px 0;min-height:32px}.log{font-size:13px;color:var(--dim);line-height:1.55;max-height:220px;overflow:auto}.code{font-size:26px;font-weight:900;letter-spacing:5px;color:var(--gold)}.url{word-break:break-all;font-size:14px;color:#b9f0c6}
+#join{max-width:480px;margin:6vh auto 0}.hero{font-size:34px;line-height:1.05;margin:0 0 12px;color:var(--green);font-weight:850;letter-spacing:-1px}.shared-link{color:#c5e6ce;display:inline-block;padding:10px 0}
+.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.settingsgrid label{margin:0 0 4px}.recovery{border-top:1px solid #48614f;padding-top:10px;margin-top:12px}.recovery strong{font-family:monospace;letter-spacing:2px;color:var(--gold);font-size:17px}
+.historyhand{padding:8px 0;border-bottom:1px solid #405b4a}.historyhand:last-child{border:0}
+#error{position:fixed;z-index:40;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));max-width:560px;margin:auto;color:#ffe2d6;background:#6b3527;padding:13px 14px;border-radius:14px;font-size:14px;font-weight:650;box-shadow:0 10px 30px #000a}
 
-/* V4: compact table and a stable, high-contrast status display. */
-main{padding-top:10px}header{margin-bottom:8px}header small{letter-spacing:1px}
-.turnbar{position:sticky;top:0;z-index:5;background:#192820;border:1px solid #55715e;border-radius:13px;padding:9px 12px;margin:0 0 8px;box-shadow:0 4px 10px #07150e60}
-.turnbar.mine{background:#3d3420;border:2px solid var(--gold);padding:8px 11px}
-.turnbar.wait{border-color:#876f4d}.turnbar.win{border-color:var(--green)}
-.turntitle{font-size:17px;line-height:1.2;font-weight:850;color:#e8f4e8;overflow-wrap:anywhere}.mine .turntitle{color:var(--gold)}.win .turntitle{color:var(--green)}
-.eventline{font-size:13px;color:#d1e2d4;min-height:18px;margin-top:3px;overflow-wrap:anywhere}
-.event-in{animation:action-in .65s ease-out}.seat.lastactor:not(.active){border-color:#d0ac64}.seat.recent{animation:seat-action .6s ease-out}@keyframes seat-action{from{box-shadow:inset 0 0 0 2px #ffcb69bb}to{box-shadow:inset 0 0 0 0 transparent}}.event-line-strong{color:var(--gold);font-weight:800}
-@keyframes action-in{0%{background:#ffcb6939;transform:translateY(2px)}100%{background:transparent;transform:none}}
-@keyframes card-deal{from{opacity:.3;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
-.pot-bump{display:inline-block;animation:pot-bump .27s ease-out}@keyframes pot-bump{from{transform:scale(.96);opacity:.75}to{transform:none;opacity:1}}.dealt{animation:card-deal .23s ease-out both}.dealt:nth-child(2){animation-delay:40ms}.dealt:nth-child(3){animation-delay:80ms}
-.table{padding:8px 6px;border-width:4px;border-radius:21px}.seats{gap:5px}.seat{min-height:86px;padding:5px 5px}.seat.active,.seat.winner{padding:4px}.seat.active{background:#285b3a;box-shadow:inset 0 0 0 1px #ffcb6955}.seat.active .seat-name{color:var(--gold)}
-.seat.folded{opacity:.7}.seat-name{line-height:1.2}.seat .cards.mini{margin:4px 0}.seat .mini .card{width:23px;height:28px}.seat .mini .card span{font-size:11px}.seat .action{font-size:11px;line-height:1.2}
-.turntag{display:inline-block;background:var(--gold);color:#33250b;font-size:9px;line-height:1.1;font-weight:900;padding:2px 4px;border-radius:4px;margin-right:3px}.turntag.paused{background:#37483c;color:#f1f2d4}
-.table-center{padding:9px 1px 11px}.pot{font-size:26px;margin:2px 0 7px}.table-center .card{width:clamp(36px,12vw,57px);height:clamp(50px,15.8vw,77px)}
-.privatehand{padding:9px 11px;margin:8px 0;display:flex;align-items:center;gap:9px;justify-content:space-between}.privatehand .cards{justify-content:flex-start;flex-shrink:0}.privatehand .card{width:clamp(35px,11vw,52px);height:clamp(49px,14vw,70px);font-size:21px}.privatehand .card span{font-size:17px}.privatehand .privinfo{min-width:0;flex:1}.privatehand .privstack{font-weight:850;font-size:18px;color:#edf7eb}.privatehand button{flex-shrink:0;min-width:82px;font-size:13px;padding:10px 9px}.privatehand .small{font-size:12px}
-#actionpanel{padding:10px 12px;margin-top:8px}#actionpanel .controls{margin-top:5px}#actionpanel .controls button{min-height:48px}#actionpanel .raise input{font-size:16px}#actionpanel .quick{min-height:44px}
-.soundbutton{min-height:44px}.refundnote{color:var(--dim);font-weight:500}
-@media(max-width:360px){.turntitle{font-size:15px}.turnbar{padding:8px}.turnbar.mine{padding:7px}.seat-name,.stack{font-size:11px}.tag{font-size:9px}.seat .action{font-size:10px}.privatehand{gap:6px;padding:7px}.privatehand button{min-width:72px;padding:8px}}
-@media(prefers-reduced-motion:reduce){.event-in,.dealt,.seat.recent,.pot-bump{animation:none!important}}
+/* Two one-screen modes. #game.focus is the hand you are playing, #game.rest is the lobby and
+   the result. Both fill the visible screen exactly: the middle flexes, nothing scrolls away.
+   #game.menu is an ordinary scrolling page with everything you do not need while playing. */
+#game.focus,#game.rest{position:fixed;inset:0;max-width:620px;margin:auto;display:flex;flex-direction:column;gap:var(--gap);padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#game>*{min-width:0}#game.focus .extra,#game.rest .extra{display:none!important}
+#game.menu>:not(#strip):not(.extra){display:none!important}#game.menu #strip{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
+#game.rest>.table,#game.rest>#fxhand,#game.rest>#privatehand,#game.rest>.bar{display:none!important}
 
-.view-switch{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px}.view-switch a{color:#b9dfbd;text-decoration:none;font-size:12px;padding:10px 3px}.view-switch button{min-height:36px;padding:6px 9px;font-size:12px}.handheld .table .seats{display:none}.handheld .table{border-width:3px;padding:3px 7px;border-radius:17px}.handheld .table-center{padding:6px 0 7px}.handheld .table-center .card{height:clamp(40px,11vw,54px);width:clamp(29px,8.4vw,40px);font-size:18px}.handheld .table-center .card span{font-size:14px}.handheld .pot{font-size:22px;margin:2px 0 5px}.handheld #privatehand{padding:13px 10px}.handheld #privatehand .card{width:clamp(48px,16vw,71px);height:clamp(67px,21vw,96px);font-size:clamp(23px,7vw,32px)}.handheld #privatehand .card span{font-size:22px}.handheld .privatehand button{min-height:48px}.handheld .phase{letter-spacing:.7px}.shared-link{color:#c5e6ce;display:inline-block;margin-top:7px}.handheld .view-switch button{color:var(--green)}
-/* V6: private hand when a shared screen is in use. */
-.shared-mode .table,.shared-mode #viewtoggle,.shared-mode #tablelink{display:none!important}
-#sharednote{display:none}.shared-mode #sharednote{display:block}
-.shared-mode .privatehand{padding:18px 14px;flex-wrap:wrap;gap:12px}
-.shared-mode .privatehand .cards{justify-content:center;flex:1 1 50%}
-.shared-mode .privatehand .card{width:clamp(66px,22vw,98px);height:clamp(90px,29vw,132px);font-size:35px}
-.shared-mode .privatehand .card span{font-size:28px}
-.shared-mode .privatehand .privinfo{min-width:110px}.shared-mode .privstack{font-size:24px}
-.shared-mode .privatehand button{flex:1 1 42%;min-height:48px}
-#peekbutton{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#peekbutton:active{background:#4d6c51}
-.privatehand{flex-wrap:wrap}.privatehand #peekbutton{flex:1 1 100%}
-.shared-mode .privatehand #peekbutton{flex:1 1 42%}
-#allinflash{pointer-events:none;display:none;position:fixed;z-index:20;top:17%;left:50%;transform:translateX(-50%);text-align:center;width:min(90vw,440px);padding:13px;border:1px solid #f6cd7d;border-radius:14px;background:#342a17f5;color:#ffdc91;font-size:24px;font-weight:900;box-shadow:0 8px 30px #0008}
-#allinflash.flash{display:block;animation:allin-pop 1.3s ease both}#allinflash small{display:block;font-size:13px;color:#f0e1bb}
+/* Top strip: whose turn, what just happened, sound and menu. Solid gold when it is you. */
+#strip{display:flex;gap:6px;flex:none;align-items:stretch}
+.turnbar{flex:1;min-width:0;height:54px;display:flex;flex-direction:column;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.turntitle{font-size:18px;line-height:1.25;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eventline{font-size:13px;line-height:1.3;color:#c5d7ca;white-space:nowrap;overflow:hidden}.eventline div{overflow:hidden;text-overflow:ellipsis}
+.turnbar.mine{background:var(--gold);border-color:#ffe3a3;color:#241a04}.turnbar.mine .eventline{color:#4b390f}.turnbar.mine .turntitle{font-weight:950;letter-spacing:.3px}.turnbar.win{border-color:var(--green)}.turnbar.win .turntitle{color:var(--green)}.turnbar.wait .turntitle{color:var(--gold)}
+#strip button{flex:none;min-width:50px;padding:0 10px;font-size:14px}#soundquick svg{display:block;margin:auto;width:24px;height:24px}#soundquick[aria-pressed=false]{color:#93a79a}
+.event-in{animation:action-in .6s ease-out}@keyframes action-in{from{transform:translateY(5px);opacity:.2}}
+
+/* Phone-only mode: everyone and the board in one compact band. */
+.table{position:relative;flex:none;border-radius:16px;background:radial-gradient(ellipse at 50% 20%,#1d8158,#0e5038 80%);border:2px solid #344a40;padding:6px}
+.shared-mode .table{display:none!important}.seats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}#bottom{display:none}
+.seat{min-width:0;border:1px solid #4e7c66;background:#123a2ccc;border-radius:9px;padding:4px 4px 3px;text-align:center;overflow:hidden}.seat.active{background:var(--gold);border-color:#fff1c9;color:#2b1f05}.seat.you:not(.active){border-color:#dcefe0}.seat.folded{opacity:.5}
+.seat-name{font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat .stack{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:#fbe9a9}.seat.active .stack{color:inherit}.seat .action{font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfe0d6}.seat.active .action{color:inherit}.tag{font-size:10px;font-weight:900;margin-left:3px;color:var(--gold)}.seat.active .tag{color:inherit}.turntag{font-weight:900}
+.table-center{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}.pot{font-size:20px;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1;text-align:center}.pot small{display:block;font-size:11px;font-weight:650;color:#d7ede0}
+.cards{display:flex;gap:4px;align-items:center}.card{flex:none;background:#f9f8f1;color:#1e2924;width:36px;height:48px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:19px;line-height:1.02}.card span{font-size:17px}.card.red{color:#c53f3c}.card.back{background:repeating-linear-gradient(45deg,#284b61 0,#284b61 4px,#3f687b 4px,#3f687b 7px);color:#d4e3e2;border:2px solid #d4e3e2}.card.empty{background:#0e412d74;color:#5f9478;border:1px dashed #6a9e80}
+.cards.mini .card{width:26px;height:33px;font-size:14px;border-radius:4px}.cards.mini .card span{font-size:12px}.dealt{animation:card-deal .25s ease-out both}@keyframes card-deal{from{opacity:.2;transform:translateY(-10px)}}
+#chipflight{position:absolute;inset:0;pointer-events:none;overflow:hidden}.flying-chip{position:absolute;left:var(--x,50%);top:var(--y,10%);font-size:22px;color:#ffcf71;animation:chip-to-pot .55s ease-out both}@keyframes chip-to-pot{to{opacity:0;left:32%;top:62%;transform:scale(.6)}}
+
+/* Your cards and chips take whatever height is left. */
+.fxhand{flex:1;min-height:0;position:relative}.fxhand canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;border-radius:20px}
+.privatehand{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px;border-radius:20px;background:#163126}.privatehand .card{width:84px;height:118px;font-size:36px;border-radius:9px}.privatehand .card span{font-size:32px}.privstack{font-weight:850;font-size:24px}.fx-on #privatehand{display:none}
+
+/* Bars: what you can do now. Same height in every state, so nothing jumps under your thumb. */
+.focus #actionpanel{flex:none;position:relative}.guide{margin:0;text-align:center;font-size:14px;font-weight:650;color:#ffe2a4;height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{flex:none;display:flex;gap:6px;height:58px}.bar button{flex:1;min-width:0;font-size:17px;padding:4px 6px;line-height:1.15;border-radius:15px}
+#waitrow{align-items:center;justify-content:center;text-align:center;border-radius:15px;background:#17241e;color:#c5d7ca;font-size:15px;padding:0 14px;line-height:1.3}
+#foldnear{background:#5a2a26;color:#ffd9d2}#foldnear.armed{background:#d1483a;color:#fff;flex:1.5}#mainbtn{flex:1.4;background:var(--green);color:#172615;font-weight:850}#raisebtn{background:#2d5a86;color:#eaf4ff}#throwgo{flex:2.2;background:var(--green);color:#172615;font-weight:850}#throwgo:disabled{background:#33443a;color:#dfe9e1;opacity:1}
+#playrow,#throwrow,#waitrow{display:none}.myturn:not(.stacked) #playrow,.stacked #throwrow,.focus:not(.myturn):not(.stacked) #waitrow{display:flex}
+#peekrow{height:66px}#peekbutton{flex:3;touch-action:none;background:var(--gold);color:#2b1f05;font-weight:900;font-size:19px;box-shadow:inset 0 0 0 2px #ffe3a3}#peekbutton:active{background:#ffe3a3}#cardtoggle{flex:1;font-size:14px}.nocards #peekrow{display:none}
+.votebox{position:absolute;z-index:8;left:0;right:0;bottom:calc(100% + 6px);background:#3d3420;border:2px solid var(--gold);border-radius:16px;padding:12px;box-shadow:0 10px 30px #000a}.votebox p{margin:4px 0 10px}.votebox .row button{flex:1}
+.sending .bar,.sending .restcta{opacity:.7;pointer-events:none}.disconnected .bar{opacity:.55}
+
+/* Raise sheet: its own number pad, so the phone keyboard never covers the game. */
+#raisesheet{position:absolute;z-index:10;left:0;right:0;bottom:0;top:calc(max(8px,env(safe-area-inset-top)) + 60px);background:#14211b;border-top:1px solid #4b6e5b;border-radius:20px 20px 0 0;padding:10px 10px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.amountrow{display:flex;gap:8px;align-items:center;flex:none}.amountrow>div{flex:1;text-align:center;min-width:0}.amountrow button{flex:none;width:62px;height:56px;font-size:17px;padding:0}#raiseverb{font-size:14px;color:var(--dim);font-weight:650}#raiseAmount{background:none;border:0;padding:0;text-align:center;font-size:38px;line-height:1.1;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;outline:0}#raisenote{font-size:14px;line-height:1.3;min-height:18px;color:#d8e6da}#raisenote.bad{color:#ffb4a3}
+.quickrow{display:flex;gap:6px;flex:none}.quickrow button{flex:1;font-size:15px;padding:4px;white-space:nowrap}.keys{flex:1;min-height:0;max-height:300px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px}.keys button{font-size:23px;min-height:0;padding:0;background:#24382e}.sheetgo{margin-top:auto;height:60px}#raisego{flex:2;background:var(--green);color:#172615;font-weight:850}#raisego.allin{background:#d1483a;color:#fff}
+
+/* Between hands and lobby. */
+.rest #actionpanel{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.restbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}.restcta{flex:none;display:flex;flex-direction:column;gap:6px}.restcta .big{min-height:64px;font-size:20px;font-weight:900;border-radius:16px}.restcta p{margin:0;text-align:center}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;flex:none}.block h3{font-size:13px;font-weight:650;color:var(--dim)}
+.line{display:flex;align-items:center;gap:8px;min-height:32px;font-size:16px}.line+.line{border-top:1px solid #2d4037}.line .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line .who small{color:var(--dim);font-size:13px}.line b{font-variant-numeric:tabular-nums;min-width:52px;text-align:right}.line.me .who{font-weight:850}.up{color:var(--green)}.down{color:#ffb4a3}.won{font-size:18px;font-weight:850;color:var(--green)}
+.dealerbox{text-align:center;color:#ffe2a4;font-size:14px}.dealerbox strong{display:block;font-size:20px;color:var(--gold)}
+.joincard{display:flex;gap:12px;align-items:center}.joincard img{width:min(38vw,150px);height:auto;aspect-ratio:1;border-radius:10px;background:#fff;flex:none}.joincard .code{font-size:32px;line-height:1.1}
+.seg{display:flex;gap:4px;background:#101a16;border-radius:14px;padding:4px}.seg button{flex:1;min-height:42px;background:none;color:var(--dim);font-size:14px;padding:4px 6px}.seg button[aria-pressed=true]{background:#3c5a49;color:#fff}.setrow{display:flex;align-items:center;gap:10px}.setrow>span{flex:1;font-size:15px}.setrow .seg{flex:1.5}
+#allinflash{pointer-events:none;display:none;position:fixed;z-index:20;top:22%;left:50%;transform:translateX(-50%);text-align:center;width:min(90vw,440px);padding:14px;border:1px solid #f6cd7d;border-radius:16px;background:#342a17f5;color:#ffdc91;font-size:26px;font-weight:900;box-shadow:0 8px 30px #0008}#allinflash.flash{display:block;animation:allin-pop 1.3s ease both}#allinflash small{display:block;font-size:14px;color:#f0e1bb}
 @keyframes allin-pop{0%{opacity:0;transform:translate(-50%,-8px) scale(.94)}12%,76%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-6px)}}
-.table{position:relative}#chipflight{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.flying-chip{position:absolute;left:var(--x,50%);top:var(--y,30%);font-size:23px;color:#ffcf71;filter:drop-shadow(0 2px 2px #0008);animation:chip-to-pot .55s ease-out both}
-@keyframes chip-to-pot{0%{opacity:0;transform:scale(.8)}15%{opacity:1}85%{opacity:1}100%{opacity:0;left:50%;top:48%;transform:scale(.65)}}
-.seat.recent .cards{transition:opacity .2s}.seat.folded.recent .cards{animation:fold-away .35s ease both}@keyframes fold-away{from{opacity:1;transform:translateY(0)}to{opacity:.4;transform:translateY(6px)}}
-@media(prefers-reduced-motion:reduce){#allinflash.flash{display:none}.flying-chip,.seat.folded.recent .cards{animation:none!important}}
-/* V7: hand-held cards and chips (fx). */
-.fxhand{padding:8px}.fxhand canvas{display:block;width:100%;height:400px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:22px}
-.fxguide{font-size:14px;line-height:1.4;color:#d8e6da;margin:8px 4px;min-height:20px}.fxguide.mine{color:var(--gold);font-weight:750}
-.fxbar{display:flex;gap:6px}.fxbar input{flex:1}.fxbar button{min-width:84px}.fxpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fxpills button{flex:1;min-height:40px;font-size:13px;padding:6px}
-.fx-on #privatecards{display:none}
-/* V7.1: play screen during a hand; everything else comes back between hands or via Menu. */
-#menubtn{display:none;min-height:34px;padding:5px 12px;font-size:13px}.inhand #menubtn{display:inline-block}
-#game.focus .extra,#game.focus .view-switch,#game.fx-on.focus #privatehand{display:none!important}
-.cardrow{display:flex;gap:6px;margin:0 0 8px}.cardrow button{flex:1;min-height:46px;font-size:14px;padding:8px 6px}.cardrow #peekbutton{flex:1.6}
-#game.focus{padding-bottom:96px}
-#game.focus #fxcardrow{position:fixed;left:0;right:0;bottom:0;z-index:12;margin:0;padding:10px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom));background:#0d1713f2;border-top:1px solid #4b6e5b;box-shadow:0 -8px 24px #0009;align-items:stretch}
-#game.focus #fxcardrow button{min-height:64px;border-radius:16px}
-#fxcardrow #peekbutton{order:2;flex:2.2;background:var(--gold);color:#2b1f05;font-weight:900;font-size:17px;box-shadow:0 0 0 2px #ffe3a3,0 4px 16px #ffcb6966}#fxcardrow #peekbutton:active{background:#ffe3a3;transform:scale(.98)}
-#fxcardrow #cardtoggle{order:1;flex:1;font-size:13px}#fxcardrow #foldnear{order:3;flex:1}
-#foldnear{background:#5a2a26;color:#ffd9d2}#foldnear.armed{background:#b8463b;color:#fff}#foldnear:disabled{opacity:.45}
-#game:not(.hide){display:flex;flex-direction:column}#game>*{min-width:0}
-#game.between>.row{order:-4}#game.between>.view-switch{order:-3}#game.between>#turnbar{order:-2}#game.between>#actionpanel{order:-1;margin-top:0;margin-bottom:8px}#game.between #fxhand{display:none}
-.dealerbox{border:2px solid var(--gold);background:#3d3420;border-radius:14px;padding:12px;margin:0 0 12px;text-align:center}.dealerbox strong{display:block;color:var(--gold);font-size:20px}.dealerbox button{margin-top:10px}.guide{color:var(--gold);font-size:14px;line-height:1.4;margin:4px 0 2px}
+@media(max-height:600px){:root{--gap:5px}.turnbar{height:48px}.bar{height:52px}#peekrow{height:58px}#raisesheet{top:calc(max(8px,env(safe-area-inset-top)) + 53px)}.restcta .big{min-height:56px}}
+/* Sideways phone: cards and chips on the left, buttons on the right. */
+@media(orientation:landscape) and (max-height:520px){#game.focus{max-width:none;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr auto auto}#game.focus #strip{grid-column:2;grid-row:1}#game.focus .table{grid-column:2;grid-row:2}#game.focus #fxhand,#game.focus #privatehand{grid-column:1;grid-row:1/-1}#game.focus #actionpanel{grid-column:2;grid-row:3;align-self:end}#game.focus #playrow,#game.focus #throwrow,#game.focus #waitrow{grid-column:2;grid-row:4}#game.focus #peekrow{grid-column:2;grid-row:5}
+#raisesheet{top:0;border-radius:0;left:auto;width:min(100%,560px)}.keys{grid-template-columns:repeat(6,1fr)}#raiseAmount{font-size:30px}}
+@media(prefers-reduced-motion:reduce){#allinflash.flash,.event-in,.dealt,.flying-chip{animation:none!important}}
 </style></head><body><main>
-<header><div><small>LOCAL MULTIPLAYER</small><h1>TRAIN POKER</h1></div><div id="connection" class="badge off">Connecting…</div></header>
-<div id="error" class="err hide" role="alert"></div><div id="allinflash" aria-hidden="true"></div>
-<section id="join" class="panel"><div class="hero">Your train.<br>Your table.</div><p class="info">Six-seat Texas Hold'em. Play on the same Wi-Fi or hotspot, with no mobile data.</p><form id="joinform"><label for="name">Your name</label><input id="name" maxlength="20" required autocomplete="nickname" placeholder="Name at the table"><label for="code">Table code (leave empty if hosting first)</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button class="primary full" style="margin-top:14px" type="submit">Join table</button></form><details style="margin-top:16px"><summary>Recover an existing seat</summary><form id="recoverform"><label for="recovercode">Table code</label><input id="recovercode" maxlength="4" required><label for="recoverkey">Your saved recovery key</label><input id="recoverkey" maxlength="10" required><button class="full" style="margin-top:8px" type="submit">Recover seat</button></form></details><p class="small dim">Virtual chips only. No real-money payments.</p><a class="shared-link" href="/table">Open read-only shared table</a></section>
+<header id="brand"><h1>TRAIN POKER</h1><div id="connection" class="badge off">Connecting…</div></header>
+<div id="error" class="hide" role="alert"></div><div id="allinflash" aria-hidden="true"></div>
+<section id="join" class="panel"><div class="hero">Take a seat.</div><form id="joinform"><label for="name">Your name</label><input id="name" maxlength="20" required autocomplete="nickname" placeholder="Name at the table"><label for="code">Table code (leave empty if you are the host)</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"><button class="primary full" style="margin-top:14px;min-height:56px;font-size:18px" type="submit">Join table</button></form><details style="margin-top:14px"><summary>Get my old seat back</summary><form id="recoverform"><label for="recovercode">Table code</label><input id="recovercode" maxlength="4" required><label for="recoverkey">Your saved recovery key</label><input id="recoverkey" maxlength="10" required><button class="full" style="margin-top:8px" type="submit">Recover seat</button></form></details><a class="shared-link" href="/table">This is the iPad: open the shared table</a><p class="small dim" style="margin:0">Virtual chips only. Works without internet.</p></section>
 <section id="game" class="hide">
-<div class="row between small" style="margin-bottom:8px"><span id="handlabel">Lobby</span><span class="row"><span class="dim" id="blindlabel">Blinds 10 / 20 · 6 seats</span><button id="menubtn" class="subtle" type="button" aria-pressed="false">Menu</button></span></div>
-<div class="view-switch"><a id="tablelink" href="/table" target="_blank" rel="noopener noreferrer">Open shared table ↗</a><span id="sharednote" class="small dim">Shared table · look at the center screen</span><button id="viewtoggle" class="subtle" type="button" aria-pressed="false">Handheld view</button></div>
-<div id="turnbar" class="turnbar"><div id="turntitle" class="turntitle" role="status" aria-live="polite"></div><div id="eventline" class="eventline" aria-live="polite"></div></div>
-<div class="table"><div id="top" class="seats"></div><div class="table-center"><div id="phase" class="phase">Waiting for players</div><div id="pot" class="pot">0</div><div id="board" class="cards"></div></div><div id="bottom" class="seats"></div><div id="chipflight" aria-hidden="true"></div></div>
-<section id="fxhand" class="panel fxhand hide"><div id="fxcardrow" class="cardrow"></div><canvas id="fxphone" role="img" aria-label="Your cards and chips. Squeeze a card corner to peek, swipe the cards up then tap Fold to fold, double-tap the felt to check, tap chips then flick the stack up to bet."></canvas><div id="fxguide" class="fxguide" role="status" aria-live="polite"></div><div class="fxbar"><input id="fxamount" type="number" inputmode="numeric" min="0" placeholder="Type an amount" aria-label="Amount to throw"><button id="fxpick" type="button" class="subtle">Pick chips</button><button id="fxthrow" type="button" class="gold">Throw</button></div><div id="fxpills" class="fxpills"></div></section>
-<section id="privatehand" class="panel privatehand hide"><div id="privatecards" class="cards"></div><div class="privinfo"><div class="small dim">Your hand</div><div id="privstack" class="privstack"></div><div id="privstatus" class="small dim"></div></div><button id="cardtoggle" class="subtle" type="button" aria-pressed="false">Show cards</button><button id="peekbutton" class="subtle" type="button" aria-label="Hold to peek at your cards">Hold to peek</button><button id="foldnear" type="button" disabled>Fold</button></section>
-<section id="actionpanel" class="panel"></section><section id="displaypanel" class="panel extra hide"><h3>Table display</h3><p id="displayinfo" class="small dim"></p><button id="displaytoggle" class="full subtle" type="button"></button><p class="small dim">Shared mode shows the board on an iPad or other browser at <strong>/table</strong>; phones show private hands only. It enables a LAN join-code QR on the public display. Switch back if the shared screen disconnects.</p></section>
-<section class="panel extra hide" id="settingspanel"><details><summary>Table settings</summary><form id="settingsform" style="margin-top:14px"><div class="settingsgrid"><div style="grid-column:1/-1"><label for="mode">Poker mode</label><select id="mode"><option value="standard">Standard · official minimum raise</option><option value="casual">Casual · any positive raise (1+ chip)</option></select><p class="small dim">Mode is locked after the first hand. Casual raises reopen betting even at one chip.</p></div><div><label for="starting">Starting chips</label><input type="number" id="starting" min="100" max="100000" required></div><div><label for="smallblind">Small blind</label><input id="smallblind" type="number" min="1" required></div><div><label for="bigblind">Big blind</label><input id="bigblind" type="number" min="2" required></div><div><label for="increase">Double blinds every</label><select id="increase"><option value="0">Never</option><option value="10">10 hands</option><option value="20">20 hands</option></select></div><div><label for="timer">Turn timer</label><select id="timer"><option value="0">Off</option><option value="30">30 sec</option><option value="60">60 sec</option><option value="120">120 sec</option></select></div><div class="row"><input type="checkbox" id="rebuy" style="width:20px;min-width:20px"><label for="rebuy">Allow rebuys</label></div><div class="row"><input type="checkbox" id="latejoin" style="width:20px;min-width:20px"><label for="latejoin">Allow new players between hands</label></div></div><button type="submit" class="primary full" style="margin-top:12px">Save settings</button></form></details></section>
-<section class="panel extra"><details id="invite"><summary>Invite friends · table details</summary><p class="small dim">Join the host's Wi-Fi or hotspot. Open the host address in Safari or Chrome and enter this code.</p><div id="tablecode" class="code"></div><div id="url" class="url"></div><p class="small dim">Place an iPad on the table and open the same address with /table added. No player seat required.</p><p class="small dim">If a page disconnects, reopen it in the same browser. Your seat is remembered.</p><div class="recovery"><div class="small dim">Your private recovery key (take a screenshot or save it privately)</div><strong id="recoverykey"></strong></div></details></section>
-<section class="panel extra"><details><summary>Personal preferences</summary><p class="small dim">A quiet alert when it's your turn. Cards are covered at the start of every hand and when you leave this screen.</p><button id="soundtoggle" class="subtle full soundbutton" type="button" aria-pressed="false">Sound: off</button><button id="vibrationtoggle" class="subtle full soundbutton" type="button" aria-pressed="false" style="margin-top:8px">Turn vibration: off</button><button id="hapticstoggle" class="subtle full soundbutton hide" type="button" aria-pressed="true" style="margin-top:8px">Touch haptics: on</button><button id="tabletoggle" class="subtle full soundbutton" type="button" aria-pressed="false" style="margin-top:8px">Show the table on my phone: off</button><p class="small dim">With an iPad table, phones show only your own hand. Turn this on to also see the board and seats here.</p></details></section>
-<section class="panel extra"><details><summary>Recent actions</summary><div id="history" class="log"></div></details></section>
-<section class="panel extra"><details><summary>Chip ledger and previous sessions</summary><div id="ledger" class="info"></div><div id="adjustments" class="info"></div><div id="previous" class="info"></div></details></section>
-<section class="panel extra"><details><summary>Session history</summary><div id="sessionhistory" class="log"></div></details></section>
-<section class="panel extra"><details><summary>Fair play rules</summary><p class="small dim">Initial dealer is random. Registration closes when the first hand starts unless late joining was enabled. Leaving and returning preserve the original chip balance; kicked seats must be allowed back by the host. Rebuys are recorded and only allowed at zero chips if enabled. A player returning after missing hands posts a live big blind (counts toward their call). Disconnected players get up to 60 seconds to reconnect (the optional turn timer can be shorter); if enough players are disconnected, the hand pauses and is refunded after a three-minute pause. No host may fold another player's hand or kick during a hand. Balance corrections and kicks are visible; participating players acknowledge corrections before dealing. Host resets between hands are allowed; a mid-hand reset requires unanimous approval and returns all bets. Prior results are archived. Standard mode uses the last full raise; Casual mode allows any increase of one or more chips.</p></details></section>
+<div id="strip"><div id="turnbar" class="turnbar"><div id="turntitle" class="turntitle" role="status" aria-live="polite"></div><div id="eventline" class="eventline" aria-live="polite"></div></div><button id="soundquick" class="subtle" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="soundwave" d="M17 9l5 6M22 9l-5 6"/></svg></button><button id="menubtn" class="subtle" type="button" aria-pressed="false">Menu</button></div>
+<div class="table"><div id="top" class="seats"></div><div class="table-center"><div id="pot" class="pot"></div><div id="board" class="cards"></div></div><div id="bottom" class="seats"></div><div id="chipflight" aria-hidden="true"></div></div>
+<section id="fxhand" class="fxhand hide"><canvas id="fxphone" role="img" aria-label="Your cards and chips. Drag a card corner to peek, double-tap the felt to check, tap chips then flick the stack up to bet."></canvas></section>
+<section id="privatehand" class="privatehand hide"><div id="privatecards" class="cards"></div><div><div id="privstack" class="privstack"></div><div id="privstatus" class="small dim"></div></div></section>
+<section id="actionpanel"></section>
+<div id="playrow" class="bar"><button id="foldnear" type="button" disabled>Fold</button><button id="mainbtn" type="button">Check</button><button id="raisebtn" type="button">Raise</button></div>
+<div id="throwrow" class="bar"><button id="takeback" class="subtle" type="button">Take back</button><button id="throwgo" type="button">Throw</button></div>
+<div id="waitrow" class="bar" role="status"></div>
+<div id="peekrow" class="bar"><button id="cardtoggle" class="subtle" type="button" aria-pressed="false">Show cards</button><button id="peekbutton" type="button" aria-label="Hold to peek at your cards">Hold to peek</button></div>
+<section id="raisesheet" class="hide" role="dialog" aria-label="Choose an amount"><div class="amountrow"><button id="raiseless" type="button" aria-label="Less">−</button><div><div id="raiseverb">Raise to</div><input id="raiseAmount" aria-label="Amount" readonly inputmode="none"><div id="raisenote" role="status"></div></div><button id="raisemore" type="button" aria-label="More">+</button></div><div class="quickrow"><button id="raisemin" type="button">Min</button><button id="raisehalf" type="button">½ pot</button><button id="raisepot" type="button">Pot</button><button id="raiseall" type="button">All in</button></div><div id="raisekeys" class="keys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="close" style="font-size:16px">Close</button><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete digit">⌫</button></div><div class="bar sheetgo"><button id="raisestack" class="subtle" type="button">Stack chips to flick</button><button id="raisego" type="button">Raise</button></div></section>
+
+<div class="extra row between-row small dim" style="padding:2px 4px"><span id="handlabel">Lobby</span><span id="blindlabel"></span></div>
+<section class="panel extra"><h3>Invite friends</h3><div id="inviteqr"></div><div id="tablecode" class="code"></div><div id="url" class="url"></div><p class="small dim">Join the host's hotspot first, then scan. An iPad opens the same address with /table added and takes no seat.</p><div class="recovery"><div class="small dim">Your private recovery key. Screenshot it: it brings your seat back on another phone.</div><strong id="recoverykey"></strong></div></section>
+<section id="menupanel" class="panel extra"></section>
+<section id="displaypanel" class="panel extra hide"><h3>iPad in the middle</h3><p id="displayinfo" class="small dim"></p><button id="displaytoggle" class="full subtle" type="button"></button></section>
+<section class="panel extra"><h3>This phone</h3><button id="soundtoggle" class="subtle full" type="button" aria-pressed="false">Sound: off</button><button id="vibrationtoggle" class="subtle full" type="button" aria-pressed="true" style="margin-top:8px">Buzz on my turn: on</button><button id="hapticstoggle" class="subtle full hide" type="button" aria-pressed="true" style="margin-top:8px">Touch haptics: on</button><button id="tabletoggle" class="subtle full" type="button" aria-pressed="false" style="margin-top:8px">Show the table on my phone: off</button><p class="small dim">With an iPad in the middle, phones show only your own hand. Turn the last one on to see the board and seats here too.</p><a id="tablelink" class="shared-link" href="/table" target="_blank" rel="noopener noreferrer">Open the shared table on this phone</a></section>
+<section class="panel extra hide" id="settingspanel"><details><summary>Stakes and table settings</summary><form id="settingsform" style="margin-top:10px"><div class="settingsgrid"><div style="grid-column:1/-1"><label for="mode">Raises</label><select id="mode"><option value="standard">Standard: at least the last full raise</option><option value="casual">Casual: anything above the call</option></select><p class="small dim">Locked after the first hand.</p></div><div><label for="starting">Starting chips</label><input type="number" inputmode="numeric" id="starting" min="100" max="100000" required></div><div><label for="smallblind">Small blind</label><input id="smallblind" type="number" inputmode="numeric" min="1" required></div><div><label for="bigblind">Big blind</label><input id="bigblind" type="number" inputmode="numeric" min="2" required></div><div><label for="increase">Double blinds every</label><select id="increase"><option value="0">Never</option><option value="10">10 hands</option><option value="20">20 hands</option></select></div><div><label for="timer">Turn timer</label><select id="timer"><option value="0">Off</option><option value="30">30 sec</option><option value="60">60 sec</option><option value="120">120 sec</option></select></div><div class="row"><input type="checkbox" id="rebuy" style="width:22px;min-width:22px"><label for="rebuy">Allow rebuys</label></div><div class="row"><input type="checkbox" id="latejoin" style="width:22px;min-width:22px"><label for="latejoin">Allow new players between hands</label></div></div><button type="submit" class="primary full" style="margin-top:12px">Save settings</button></form></details></section>
+<section class="panel extra"><details><summary>Recent actions</summary><div id="history" class="log"></div></details><details><summary>Hands this session</summary><div id="sessionhistory" class="log"></div></details><details><summary>Chip ledger and earlier sessions</summary><div id="ledger" class="info"></div><div id="adjustments" class="info"></div><div id="previous" class="info"></div></details><details><summary>Fair play rules</summary><p class="small dim">Initial dealer is random. Registration closes when the first hand starts unless late joining was enabled. Leaving and returning preserve the original chip balance; kicked seats must be allowed back by the host. Rebuys are recorded and only allowed at zero chips if enabled. A player returning after missing hands posts a live big blind (counts toward their call). Disconnected players get up to 60 seconds to reconnect (the optional turn timer can be shorter); if enough players are disconnected, the hand pauses and is refunded after a three-minute pause. No host may fold another player's hand or kick during a hand. Balance corrections and kicks are visible; participating players acknowledge corrections before dealing. Host resets between hands are allowed; a mid-hand reset requires unanimous approval and returns all bets. Prior results are archived. Standard mode uses the last full raise; Casual mode allows any increase of one or more chips.</p></details></section>
 </section>
 </main><script>
 const $=id=>document.getElementById(id);
 function storageGet(){try{return localStorage.getItem('trainPokerToken')||''}catch{return ''}}
 function storageSet(t){try{t?localStorage.setItem('trainPokerToken',t):localStorage.removeItem('trainPokerToken')}catch{}}
+function pref(key){try{return localStorage.getItem(key)}catch{return null}}
+function savePref(key,value){try{localStorage.setItem(key,value)}catch{}}
 function getJoinNonce(){
  try{const old=localStorage.getItem('trainPokerJoinNonce');if(old&&/^[0-9a-f]{32}$/.test(old))return old}catch{}
  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
  const id=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
- try{localStorage.setItem('trainPokerJoinNonce',id)}catch{}return id;
+ savePref('trainPokerJoinNonce',id);return id;
 }
 const joinNonce=getJoinNonce();
-let token=storageGet(), state=null, busy=false, polling=false, online=false, raiseDraft=null,lastErrorTimer,lastControl='',lastSetting='';
-let cardsHidden=true,catchingUp=true,animateEvent=false,animateBoard=false,lastEventKey='',lastBoardKey='',lastBoardCards=[],lastPrivateKey='',lastPot=null,soundOn=false,audio=null;
-let peek=false, vibrationOn=false, flashTimer=null;
-let handheld=false;try{handheld=localStorage.getItem('trainPokerHandheld')==='1'}catch{}
-let showTable=false;try{showTable=localStorage.getItem('trainPokerShowTable')==='1'}catch{}
-let menuOpen=false,menuHand='',wasFocus=false,foldArmed=false,foldTimer=null;
-function tableHidden(){return !!state?.settings?.sharedTable&&!showTable}
-function syncView(){ const shared=tableHidden();setText('tabletoggle','Show the table on my phone: '+(showTable?'on':'off'));$('tabletoggle').setAttribute('aria-pressed',String(showTable));$('game').classList.toggle('shared-mode',shared);$('game').classList.toggle('handheld',handheld&&!shared);$('viewtoggle').textContent=handheld?'Full table view':'Handheld view';$('viewtoggle').setAttribute('aria-pressed',String(handheld));}
-$('tabletoggle').onclick=()=>{showTable=!showTable;try{localStorage.setItem('trainPokerShowTable',showTable?'1':'0')}catch{}lastBoardKey='';render()};
-$('viewtoggle').onclick=()=>{if(tableHidden())return;handheld=!handheld;try{localStorage.setItem('trainPokerHandheld',handheld?'1':'0')}catch{}syncView()};
-syncView();
-$('displaytoggle').onclick=()=>{if(state?.host)send('display',{enabled:!state.settings.sharedTable})};
-try{const inviteCode=new URLSearchParams(location.search||'').get('code');if(inviteCode&&/^[a-f0-9]{4}$/i.test(inviteCode)){$('code').value=inviteCode.toUpperCase();$('recovercode').value=inviteCode.toUpperCase()}}catch{}
+let token=storageGet(),state=null,busy=false,polling=false,online=false,raiseDraft=null,lastErrorTimer,lastControl='',lastMenu='',lastSetting='';
+let cardsHidden=true,catchingUp=true,animateEvent=false,animateBoard=false,lastEventKey='',lastBoardKey='',lastBoardCards=[],lastPrivateKey='',soundOn=false,audio=null;
+let peek=false,flashTimer=null,vibrationOn=pref('trainPokerVibrate')!=='0',showTable=pref('trainPokerShowTable')==='1';
+let menuOpen=false,menuHand='',raiseOpen=false,raiseFresh=true,foldArmed=false,foldTimer=null,handStart=null,handDelta=null,joinUrl='';
 const suit={s:'♠',h:'♥',d:'♦',c:'♣'};
 function esc(s){return String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
+function fmt(n){return Number(n).toLocaleString('en-IN')}
+function me(){return state&&state.me!=null?state.players[state.me]:null}
+function tableHidden(){return !!state?.settings?.sharedTable&&!showTable}
+function playing(s){return s.phase!=='lobby'&&s.phase!=='done'&&!!s.players[s.me].cards.length}
+function myLegal(){return state&&state.legal&&!state.paused&&state.turn===state.me?state.legal:null}
+function setText(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value}
+function setHTML(id,value){const el=$(id);if(el.innerHTML!==value)el.innerHTML=value}
 function card(c,animate=false){const effect=animate?' dealt':'';if(!c)return '<div class="card empty">·</div>';if(c==='XX')return '<div class="card back'+effect+'" aria-label="Face-down card">✦</div>';return '<div class="card '+('hd'.includes(c[1])?'red':'')+effect+'">'+(c[0]==='T'?'10':c[0])+'<span>'+suit[c[1]]+'</span></div>'}
-function showError(message){$('error').textContent=message;$('error').classList.remove('hide');clearTimeout(lastErrorTimer);lastErrorTimer=setTimeout(()=>$('error').classList.add('hide'),7000)}
+function showError(message){$('error').textContent=message;$('error').classList.remove('hide');clearTimeout(lastErrorTimer);lastErrorTimer=setTimeout(()=>$('error').classList.add('hide'),5000)}
+$('error').onclick=()=>$('error').classList.add('hide');
+try{const inviteCode=new URLSearchParams(location.search||'').get('code');if(inviteCode&&/^[a-f0-9]{4}$/i.test(inviteCode)){$('code').value=inviteCode.toUpperCase();$('recovercode').value=inviteCode.toUpperCase()}}catch{}
+
+// ---------- talking to the host phone ----------
 function conn(good){if(!good)catchingUp=true;online=good;$('connection').textContent=good?'LAN connected':'Reconnecting…';$('connection').classList.toggle('off',!good);$('game').classList.toggle('disconnected',!good);if(!good&&state?.me!=null)renderTurn(state)}
-async function req(path, data){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),4000);try{const options=data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token})};const r=await fetch(path,{...options,signal:controller.signal,cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}finally{clearTimeout(timer)}}
+async function req(path,data){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),4000);try{const options=data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token})};const r=await fetch(path,{...options,signal:controller.signal,cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}finally{clearTimeout(timer)}}
+async function poll(){if(polling||busy)return;polling=true;const requestedToken=token;try{const s=await req('/state?token='+encodeURIComponent(token));if(requestedToken!==token)return;conn(true);if(token&&s.me===null){token='';storageSet('');state=null;showError(s.departedStatus==='kicked'?'You were kicked. The host must allow your return.':s.departedStatus==='left'?'You left the table. Join again to recover your saved chips.':'Your saved seat was not found. Join again or recover your seat.')}accept(s)}catch(e){conn(false)}finally{polling=false}}
+// Someone joining or reconnecting between two polls makes the host refuse a tap as out of date. If nothing
+// about your own decision changed, send it again by itself instead of making you tap twice.
+function situation(s,extra){return JSON.stringify([s.code,s.session,s.hand,s.phase,s.turn,s.board,s.legal,s.settings,'seat' in extra||'order' in extra?s.players.map(p=>p.name):0,s.players[s.me]?.stack,!!s.resetVote])}
+async function send(kind,extra={}){
+ if(busy)return;if(!online){showError('Reconnecting to the host. Please wait.');return}
+ busy=true;$('game').classList.add('sending');
+ try{
+  let s;const before=situation(state,extra);
+  try{s=await req('/action',{kind,revision:state.revision,...extra})}
+  catch(e){
+   if(!e.message.startsWith('Table updated'))throw e;
+   const fresh=await req('/state?token='+encodeURIComponent(token));if(fresh.me===null)throw e;accept(fresh);
+   if(situation(fresh,extra)!==before)throw Error('The table just changed. Check it and tap again.');
+   s=await req('/action',{kind,revision:fresh.revision,...extra});
+  }
+  conn(true);raiseDraft=null;accept(s)
+ }catch(e){showError(e.name==='AbortError'?'Connection interrupted. Checking the table before retrying.':e.message)}
+ finally{busy=false;$('game').classList.remove('sending');poll()}
+}
+async function login(path,data){if(busy)return;busy=true;try{const r=await req(path,data);token=r.token;storageSet(token);state=null;lastControl='';conn(true);accept(r.state)}catch(e){showError(e.name==='AbortError'?'Could not reach the host. Check the hotspot.':e.message)}finally{busy=false}}
+$('joinform').onsubmit=ev=>{ev.preventDefault();login('/join',{name:$('name').value,code:$('code').value.trim().toUpperCase(),nonce:joinNonce})};
+$('recoverform').onsubmit=ev=>{ev.preventDefault();login('/recover',{code:$('recovercode').value.trim(),recovery:$('recoverkey').value.trim()})};
 function accept(s){
  if(state&&s.me!==null&&state.me!==null&&s.revision<state.revision)return;
  const old=state,changedHand=!old||old.code!==s.code||old.session!==s.session||old.hand!==s.hand||old.me===null||s.me===null;
  const previousSelf=old?.me!=null?old.players[old.me]:null,newSelf=s.me!=null?s.players[s.me]:null;
- if(changedHand||(!previousSelf?.folded&&newSelf?.folded)||old?.settings?.sharedTable!==s.settings?.sharedTable){cardsHidden=true;peek=false;}
- if(changedHand||old.turn!==s.turn||old.legal?.minRaise!==s.legal?.minRaise)raiseDraft=null;
- const latest=s.actionEvents?.[s.actionEvents.length-1],previous=old?.actionEvents?.[old.actionEvents.length-1];
- animateEvent=!!(old&&old.me!==null&&!catchingUp&&!document.hidden&&latest&&(!previous||latest.id!==previous.id));
- animateBoard=!!(old&&old.me!==null&&!catchingUp&&!document.hidden);
- const nowMyTurn=!s.paused&&s.me!==null&&s.turn===s.me;
- const wasMyTurn=old&&old.me!==null&&!old.paused&&old.turn===old.me&&!changedHand;
- if(nowMyTurn&&!wasMyTurn&&old&&old.me!==null&&!catchingUp&&!document.hidden){if(!s.settings.sharedTable)playTurnSound();if(vibrationOn&&typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate(35)}catch{}}
+ if(changedHand||(!previousSelf?.folded&&newSelf?.folded)||old?.settings?.sharedTable!==s.settings?.sharedTable){cardsHidden=true;peek=false}
+ if(changedHand||old.turn!==s.turn||old.legal?.minRaise!==s.legal?.minRaise){raiseDraft=null;raiseOpen=false}
+ const latest=s.actionEvents?.[s.actionEvents.length-1],previous=old?.actionEvents?.[old.actionEvents.length-1],live=!!(old&&old.me!==null&&!catchingUp&&!document.hidden);
+ animateEvent=!!(live&&latest&&(!previous||latest.id!==previous.id));animateBoard=live;
+ const nowMyTurn=!s.paused&&s.me!==null&&s.turn===s.me,wasMyTurn=old&&old.me!==null&&!old.paused&&old.turn===old.me&&!changedHand;
+ if(nowMyTurn&&!wasMyTurn&&live)alertMe([45],!s.settings.sharedTable);
  const dealsNow=s.me!==null&&s.nextDealer===s.me&&(s.phase==='done'||s.phase==='lobby'),dealtBefore=old&&old.me!==null&&old.nextDealer===old.me&&(old.phase==='done'||old.phase==='lobby')&&!changedHand;
- if(dealsNow&&!dealtBefore&&old&&old.me!==null&&!catchingUp&&!document.hidden){playTurnSound();let buzzOn=vibrationOn;try{buzzOn=buzzOn||localStorage.getItem('trainPokerHaptics')!=='0'}catch{}if(buzzOn&&typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate([60,80,60])}catch{}}
- state=s;render();if(animateEvent)animateAction(s,latest);animateEvent=false;animateBoard=false;catchingUp=!!document.hidden;
+ if(dealsNow&&!dealtBefore&&live)alertMe([60,80,60],true);
+ state=s;if(s.me!==null&&(!old||old.me===null))guardBack();trackChips(s);render();if(animateEvent)animateAction(s,latest);animateEvent=false;animateBoard=false;catchingUp=!!document.hidden;
 }
-function setText(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value}
-function setHTML(id,value){const el=$(id);if(el.innerHTML!==value)el.innerHTML=value}
-function displayCards(cards,own){return own&&cardsHidden&&!peek?cards.map(()=> 'XX'):cards}
-function toggleCards(){if(!state||state.me===null||state.players[state.me].folded)return;peek=false;cardsHidden=!cardsHidden;render()}
+function alertMe(pattern,withSound){if(withSound)playTurnSound();if(vibrationOn&&typeof navigator!=='undefined'&&navigator.vibrate)try{navigator.vibrate(pattern)}catch{}}
+// What this hand did to your stack. Only known if this phone saw the hand before the flop.
+function trackChips(s){const p=s.me!=null?s.players[s.me]:null,key=s.session+'|'+s.hand;if(!p){handStart=handDelta=null;return}
+ if(playing(s)&&!s.board.length)handStart={key,chips:p.stack+p.bet};
+ if(s.phase==='done'){if(handDelta?.key!==key)handDelta=handStart?.key===key?{key,chips:p.stack-handStart.chips}:null}else handDelta=null}
+
+// ---------- your cards ----------
+function displayCards(cards,own){return own&&cardsHidden&&!peek?cards.map(()=>'XX'):cards}
+function toggleCards(){if(!state||state.me===null||me().folded)return;peek=false;cardsHidden=!cardsHidden;render()}
 $('cardtoggle').onclick=toggleCards;
 function hidePeek(){if(peek){peek=false;render()}}
-function beginPeek(){if(!state||state.me===null||state.players[state.me].folded||!state.players[state.me].cards.length)return;peek=true;render()}
-$('menubtn').onclick=()=>{menuOpen=!menuOpen;render();if(typeof window!=='undefined'&&window.scrollTo)window.scrollTo(0,0)};
-function disarmFold(){foldArmed=false;clearTimeout(foldTimer);const b=$('foldnear');b.classList.remove('armed');b.textContent='Fold'}
-$('foldnear').onclick=()=>{if(!state||state.turn!==state.me||!state.legal)return;if(!foldArmed){foldArmed=true;const b=$('foldnear');b.classList.add('armed');b.textContent='Tap again to fold';clearTimeout(foldTimer);foldTimer=setTimeout(disarmFold,2500);return}disarmFold();send('fold')};
+function beginPeek(){if(!state||state.me===null||me().folded||!me().cards.length)return;peek=true;render()}
 const peekButton=$('peekbutton');
 peekButton.onpointerdown=e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();try{peekButton.setPointerCapture(e.pointerId)}catch{}beginPeek()};
-peekButton.onpointerup=hidePeek;peekButton.onpointercancel=hidePeek;peekButton.onlostpointercapture=hidePeek;
+peekButton.onpointerup=hidePeek;peekButton.onpointercancel=hidePeek;peekButton.onlostpointercapture=hidePeek;peekButton.oncontextmenu=e=>e.preventDefault();
 peekButton.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)beginPeek()}};
 peekButton.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hidePeek()}};
 peekButton.onblur=hidePeek;
 function coverCards(){peek=false;cardsHidden=true;render()}
 window.addEventListener('blur',coverCards);
-$('vibrationtoggle').onclick=()=>{if(typeof navigator==='undefined'||typeof navigator.vibrate!=='function'){showError('Turn vibration is unavailable on this phone. Visual alerts still work.');return}vibrationOn=!vibrationOn;if(vibrationOn)try{navigator.vibrate(35)}catch{}setText('vibrationtoggle','Turn vibration: '+(vibrationOn?'on':'off'));$('vibrationtoggle').setAttribute('aria-pressed',String(vibrationOn))};
-function animateAction(s,e){
- if(!e)return;
- if(e.allIn||e.action==='All in'){
-  const el=$('allinflash');clearTimeout(flashTimer);el.className='';el.innerHTML='ALL IN<small>'+esc(e.name)+(e.paid?' · '+e.paid+' chips':'')+'</small>';
-  // Restart only for a new confirmed event, never for a state refresh.
-  void el.offsetWidth;el.className='flash';flashTimer=setTimeout(()=>{el.className='';el.innerHTML=''},1350);
- }
- if(e.paid>0&&!tableHidden()){
-  const seat=s.players.findIndex(p=>p.name===e.name),x=seat<0?50:17+33*(seat%3),y=seat<0?30:seat<3?20:80;
-  $('chipflight').innerHTML='<span class="flying-chip" style="--x:'+x+'%;--y:'+y+'%">●</span>';
- }
+function renderPrivate(s){
+ const p=s.players[s.me];$('privatehand').classList.toggle('hide',!p.cards.length);
+ const key=s.code+'|'+s.session+'|'+s.hand,deal=animateBoard&&key!==lastPrivateKey;lastPrivateKey=key;
+ setHTML('privatecards',displayCards(p.cards,true).map(c=>card(c,deal)).join(''));
+ setText('privstack',fmt(p.stack));setText('privstatus',p.folded?'Folded':p.stack===0?'All in':p.bet?'Bet '+p.bet:cardsHidden&&!peek?'Cards covered':'Cards visible');
+ setText('cardtoggle',cardsHidden?'Show cards':'Hide cards');$('cardtoggle').setAttribute('aria-pressed',String(!cardsHidden));$('cardtoggle').disabled=p.folded;$('peekbutton').disabled=p.folded;
 }
 
-function playTurnSound(){
- if(!soundOn||!audio||audio.state!=='running')return;
- try{const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;osc.type='sine';osc.frequency.setValueAtTime(660,now);osc.frequency.setValueAtTime(880,now+.09);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.20);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.21)}catch{}
+// ---------- acting ----------
+// One place decides what a pile of chips means, for the Throw button and the flick alike.
+function planThrow(amount){
+ const l=myLegal(),p=me();if(!p)return {error:'Take a seat first'};
+ if(!l)return {error:state.turn!=null&&state.players[state.turn]&&state.turn!==state.me?'Wait for '+state.players[state.turn].name:'Wait for your turn'};
+ if(!amount)return {error:'Tap chips first'};
+ if(amount>=p.stack)return l.allin?{kind:'allin',label:'All in · '+fmt(p.stack)}:{error:'Raising is closed. Call '+fmt(l.due)};
+ if(l.due&&amount===l.due)return {kind:'call',label:'Call '+fmt(l.due)};
+ if(amount<l.due)return {error:fmt(l.due-amount)+' more to call'};
+ if(!l.raiseAllowed)return {error:'Raising is closed. Call '+fmt(l.due)};
+ const total=p.bet+amount;if(total<l.minRaise)return {error:fmt(l.minRaise-total)+' more to '+(l.due||p.bet?'raise':'bet')};
+ return {kind:'raise',extra:{amount:total},label:raiseVerb(l,p)+' '+fmt(total)};
 }
-async function toggleSound(){
- if(soundOn){soundOn=false}
- else{
-  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('unsupported');audio=audio||new AC();await audio.resume();soundOn=audio.state==='running';if(!soundOn)throw Error('unsupported');playTurnSound()}catch{soundOn=false;showError('Turn sound is unavailable in this browser. Visual turn alerts still work.')}
- }
- if(typeof TPSound!=='undefined')TPSound.enable(soundOn);
- setText('soundtoggle','Sound: '+(soundOn?'on':'off'));$('soundtoggle').setAttribute('aria-pressed',String(soundOn));
+function raiseVerb(l,p){return l.due||p.bet?'Raise to':'Bet'}
+function onlyAllIn(l){return l.raiseAllowed&&l.maxRaise<l.fullMin}
+function guideText(s){const l=s.legal,p=s.players[s.me];if(!l)return '';
+ if(l.due&&l.due>=p.stack)return 'Calling '+fmt(l.due)+' puts you all in.';
+ const start=l.due?fmt(l.due)+' to call. ':'Nothing to call. ';
+ if(onlyAllIn(l))return start+'You can raise only by going all in.';
+ if(l.raiseAllowed)return start+raiseVerb(l,p)+' '+fmt(l.minRaise)+' or more.';
+ return start+(l.due?'Raising is closed.':'')}
+function waitText(s){const p=s.players[s.me],turn=s.turn!=null?s.players[s.turn]:null;
+ if(s.paused)return 'Paused until enough players reconnect. After three minutes all bets are returned.';
+ if(p.folded)return 'You folded. Look up, watch the table.';
+ if(p.stack===0)return 'You are all in. Good luck.';
+ if(!turn)return 'Dealing…';
+ const owe=Math.max(0,Math.max(...s.players.map(x=>x.bet))-p.bet);
+ return turn.name+' is deciding. '+(owe?fmt(Math.min(owe,p.stack))+' to call so far.':'Nothing to call so far.')}
+function toss(amount){if(amount>0&&typeof TPPhone!=='undefined')TPPhone.toss(amount)}
+function disarmFold(){foldArmed=false;clearTimeout(foldTimer);$('foldnear').classList.remove('armed');setText('foldnear','Fold')}
+$('foldnear').onclick=()=>{if(!myLegal())return;if(!foldArmed){foldArmed=true;$('foldnear').classList.add('armed');setText('foldnear','Tap again to fold');clearTimeout(foldTimer);foldTimer=setTimeout(disarmFold,2500);return}disarmFold();return send('fold')};
+$('mainbtn').onclick=()=>{const l=myLegal();if(!l||busy)return;if(l.due){toss(l.due);return send('call')}if(typeof TPPhone!=='undefined')TPPhone.knock();return send('check')};
+$('raisebtn').onclick=()=>{const l=myLegal();if(!l?.raiseAllowed)return;raiseOpen=true;setRaise(onlyAllIn(l)?l.maxRaise:l.minRaise)};
+function renderPlay(s){
+ const l=myLegal(),p=s.players[s.me];$('game').classList.toggle('myturn',!!l);
+ $('foldnear').disabled=!l;if(!l&&foldArmed)disarmFold();setText('foldnear',foldArmed?'Tap again to fold':'Fold');
+ setText('mainbtn',l?.due?'Call '+fmt(l.due):'Check');$('mainbtn').disabled=!l;
+ setText('raisebtn',l?onlyAllIn(l)?'All in':l.due||p.bet?'Raise':'Bet':'Raise');$('raisebtn').disabled=!l?.raiseAllowed;
+ setText('waitrow',waitText(s));renderRaise();
 }
-$('soundtoggle').onclick=toggleSound;
+
+// ---------- raise sheet ----------
+function setRaise(value){const l=myLegal();if(!l?.raiseAllowed)return;raiseDraft=String(Math.min(l.maxRaise,Math.max(Math.min(l.minRaise,l.maxRaise),value)));$('raiseAmount').value=raiseDraft;raiseFresh=true;renderRaise()}
+function stepRaise(delta){const current=Number($('raiseAmount').value);setRaise((Number.isSafeInteger(current)?current:state.legal.minRaise)+delta)}
+function quickRaise(factor){const l=myLegal(),p=me();if(!l?.raiseAllowed)return;setRaise(p.bet+l.due+Math.floor((state.pot+l.due)*factor))}
+function typeRaise(key){const l=myLegal();if(!l?.raiseAllowed)return;let v=raiseFresh?'':String($('raiseAmount').value);if(key==='del')v=raiseFresh?'':v.slice(0,-1);else v=(v+key).replace(/^0+/,'').slice(0,7);if(Number(v)>l.maxRaise)v=String(l.maxRaise);raiseFresh=false;raiseDraft=v;$('raiseAmount').value=v;renderRaise()}
+function raiseValid(l,value){return !!l?.raiseAllowed&&Number.isSafeInteger(value)&&(value===l.maxRaise||value>=l.minRaise)&&value<=l.maxRaise}
+function submitRaise(){const l=myLegal(),value=Number($('raiseAmount').value);if(busy)return;if(!raiseValid(l,value)){showError('Pick a whole number from '+fmt(l?.minRaise||0)+' to '+fmt(l?.maxRaise||0)+'.');return}raiseOpen=false;toss(value-me().bet);renderRaise();return value===l.maxRaise?send('allin'):send('raise',{amount:value})}
+function renderRaise(){
+ const l=myLegal(),p=me();if(!l?.raiseAllowed||menuOpen)raiseOpen=false;$('raisesheet').classList.toggle('hide',!raiseOpen);if(!raiseOpen)return;
+ const value=Number($('raiseAmount').value),ok=raiseValid(l,value),all=ok&&value===l.maxRaise,verb=raiseVerb(l,p);
+ setText('raiseverb',all?'All in':verb);
+ setText('raisenote',!ok?verb+' '+fmt(l.minRaise)+' or more':'You put in '+fmt(value-p.bet)+(l.due?', '+fmt(l.due)+' of it is the call':''));$('raisenote').classList.toggle('bad',!ok);
+ setText('raisego',!ok?'Too small':all?'Go all in · '+fmt(p.stack):verb+' '+fmt(value));$('raisego').disabled=!ok;$('raisego').classList.toggle('allin',all);$('raisestack').disabled=!ok;
+ for(const id of ['raisemin','raisehalf','raisepot','raiseless','raisemore'])$(id).disabled=onlyAllIn(l);
+}
+$('raiseless').onclick=()=>stepRaise(-state.bb);$('raisemore').onclick=()=>stepRaise(state.bb);
+$('raisemin').onclick=()=>setRaise(state.legal.minRaise);$('raisehalf').onclick=()=>quickRaise(.5);$('raisepot').onclick=()=>quickRaise(1);$('raiseall').onclick=()=>setRaise(state.legal.maxRaise);
+$('raisego').onclick=submitRaise;
+$('raisestack').onclick=()=>{const n=Number($('raiseAmount').value)-me().bet;raiseOpen=false;renderRaise();if(typeof TPPhone!=='undefined')TPPhone.stack(n)};
+$('raisekeys').onclick=e=>{const k=e.target?.getAttribute?.('data-k');if(!k)return;if(k==='close'){raiseOpen=false;renderRaise()}else typeRaise(k)};
+
+// ---------- top strip ----------
 function eventText(event){
  if(!event)return '';
  const a=event.action,n=event.name;
@@ -863,52 +947,97 @@ function eventText(event){
  return n+' · '+a;
 }
 function renderTurn(s){
- const myTurn=s.me!==null&&s.turn===s.me&&!s.paused,winning=s.phase==='done'&&!s.voided?s.result.filter(r=>r.amount>(r.refund||0)):[];
- let label='',kind='';
+ const mine=s.me!==null&&s.turn===s.me&&!s.paused,winning=s.phase==='done'&&!s.voided?s.result.filter(r=>r.amount>(r.refund||0)):[],e=s.actionEvents?.[s.actionEvents.length-1];
+ let label='',kind='',message=eventText(e);
  if(!online){label='Reconnecting to the table…';kind='wait'}
- else if(s.phase==='lobby')label='Ready to deal';
- else if(s.paused){label='Paused · waiting for players';kind='wait'}
- else if(s.voided){label='Hand cancelled · bets returned';kind='wait'}
- else if(s.phase==='done'){
-   kind='win';label=winning.length?'Winner'+(winning.length>1?'s: ':': ')+winning.map(r=>r.name).join(', '):'Hand complete';
- }else if(myTurn){kind='mine';label='YOUR TURN · '+(s.legal?.due?'Call '+s.legal.due+(s.legal.raiseAllowed?' / raise / fold':' / fold'):(s.legal?.raiseAllowed?'Check / bet':'Check'))}
+ else if(s.phase==='lobby'){label='Table '+s.code;message=s.players.length+' of 6 at the table'}
+ else if(s.paused){label='Paused';kind='wait';message='Waiting for players to reconnect'}
+ else if(s.voided){label='Hand cancelled';kind='wait';message='All bets returned'}
+ else if(s.phase==='done'){kind='win';label=winning.length?'Winner'+(winning.length>1?'s: ':': ')+winning.map(r=>r.name).join(', '):'Hand complete';message=winning.map(r=>r.hand).filter((x,i,a)=>a.indexOf(x)===i).join(' | ')+(e?' · Last: '+eventText(e):'')}
+ else if(mine){kind='mine';label='YOUR TURN'+(s.legal?.due?' · '+fmt(s.legal.due)+' to call':' · check or bet')}
  else if(s.turn!==null)label=s.players[s.turn].name+"'s turn";
  else label='Dealing…';
+ if(!message)message='Cards dealt · '+(s.players.find(p=>p.dealer)?.name||'')+' is dealer';
  $('turnbar').className='turnbar'+(kind?' '+kind:'');setText('turntitle',label);
- const e=s.actionEvents?.[s.actionEvents.length-1];
- let message=eventText(e);
- if(s.phase==='done'){
-   if(s.voided)message='All committed chips refunded';
-   else if(winning.length)message=winning.map(r=>r.name+' +'+(r.amount-(r.refund||0))+' · '+r.hand).join(' | ')+(e?' · Last: '+eventText(e):'');
- }else if(!message&&s.phase!=='lobby')message='Cards dealt · '+(s.players.find(p=>p.dealer)?.name||'')+' is dealer';
- else if(!message)message='Waiting for the host';
  const key=[s.session,s.hand,s.phase==='done'?'done':s.phase==='lobby'?'lobby':'play',e?.id||0,message].join('|');
- if(key!==lastEventKey){
-  lastEventKey=key;
-  $('eventline').innerHTML='<div class="'+(animateEvent?'event-in ':'')+(e?.action==='All in'?'event-line-strong':'')+'">'+esc(message)+'</div>';
+ if(key!==lastEventKey){lastEventKey=key;$('eventline').innerHTML='<div class="'+(animateEvent?'event-in':'')+'">'+esc(message)+'</div>'}
+}
+function animateAction(s,e){
+ if(!e)return;
+ if(e.allIn||e.action==='All in'){
+  const el=$('allinflash');clearTimeout(flashTimer);el.className='';el.innerHTML='ALL IN<small>'+esc(e.name)+(e.paid?' · '+e.paid+' chips':'')+'</small>';
+  // Restart only for a new confirmed event, never for a state refresh.
+  void el.offsetWidth;el.className='flash';flashTimer=setTimeout(()=>{el.className='';el.innerHTML=''},1350);
  }
+ if(e.paid>0&&!tableHidden()){const i=Math.max(0,s.players.findIndex(p=>p.name===e.name));$('chipflight').innerHTML='<span class="flying-chip" style="--x:'+Math.round((i+.5)/s.players.length*100)+'%">●</span>'}
 }
-function renderPrivate(s){
- const p=s.players[s.me];$('privatehand').classList.toggle('hide',!p.cards.length);
- const key=s.code+'|'+s.session+'|'+s.hand,deal=animateBoard&&key!==lastPrivateKey;lastPrivateKey=key;
- setHTML('privatecards',displayCards(p.cards,true).map(c=>card(c,deal)).join(''));
- setText('privstack','● '+p.stack);setText('privstatus',p.folded?'Folded':p.sitting?'Sitting out':p.stack===0?'All in':p.bet?'Bet '+p.bet:cardsHidden&&!peek?'Cards covered':'Cards visible');
- setText('cardtoggle',cardsHidden?'Show cards':'Hide cards');
- $('cardtoggle').setAttribute('aria-pressed',String(!cardsHidden));$('cardtoggle').disabled=p.folded;$('peekbutton').disabled=p.folded;
- const canFold=!!(s.legal&&s.turn===s.me&&!s.paused&&!p.folded);$('foldnear').disabled=!canFold;if(!canFold&&foldArmed)disarmFold();
-}
+
+// ---------- phone-only table (no iPad) ----------
+function seat(p,i){const s=state,latest=s.actionEvents?.[s.actionEvents.length-1],status=p.leaving?'Leaving':p.sitting?'Sitting out':!p.online?'Away':p.folded?'Folded':p.inhand&&p.stack===0?'All in':p.bet?'Bet '+fmt(p.bet):p.action||(latest?.name===p.name?latest.action:'');
+ return '<div class="seat'+(p.turn?' active':'')+(i===s.me?' you':'')+(p.folded?' folded':'')+'"><div class="seat-name">'+esc(i===s.me?'You':p.name)+(p.dealer?'<span class="tag">D</span>':'')+'</div><div class="stack">'+fmt(p.stack)+'</div><div class="action">'+(p.turn?'<span class="turntag">'+(s.paused?'PAUSED':'TURN')+'</span> ':'')+esc(p.turn&&!p.bet?'':status||'\u00a0')+'</div></div>'}
 function renderBoard(s){
- const key=s.session+'|'+s.hand+'|'+s.board.join(',');
- if(key===lastBoardKey)return;
+ const key=s.session+'|'+s.hand+'|'+s.board.join(',');if(key===lastBoardKey)return;
  const old=lastBoardCards;lastBoardKey=key;lastBoardCards=s.board.slice();
  $('board').innerHTML=[0,1,2,3,4].map(i=>card(s.board[i],animateBoard&&!!s.board[i]&&s.board[i]!==old[i])).join('');
 }
-async function poll(){if(polling||busy)return;polling=true;const requestedToken=token;try{const s=await req('/state?token='+encodeURIComponent(token));if(requestedToken!==token)return;conn(true);if(token&&s.me===null){token='';storageSet('');state=null;showError(s.departedStatus==='kicked'?'You were kicked. The host must allow your return.':s.departedStatus==='left'?'You left the table. Join again to recover your saved chips.':'Your saved seat was not found. Join again or recover your seat.')}accept(s)}catch(e){conn(false)}finally{polling=false}}
-async function send(kind,extra={}){if(busy)return;if(!online){showError('Reconnecting to the host. Please wait.');return}busy=true;$('game').classList.add('sending');try{const s=await req('/action',{kind,revision:state.revision,...extra});conn(true);raiseDraft=null;accept(s)}catch(e){showError(e.name==='AbortError'?'Connection interrupted. Checking the table before retrying.':e.message)}finally{busy=false;$('game').classList.remove('sending');poll()}}
-async function login(path,data){if(busy)return;busy=true;try{const r=await req(path,data);token=r.token;storageSet(token);state=null;lastControl='';conn(true);accept(r.state);$('invite').open=true}catch(e){showError(e.name==='AbortError'?'Could not reach the host. Check the hotspot.':e.message)}finally{busy=false}}
-$('joinform').onsubmit=ev=>{ev.preventDefault();login('/join',{name:$('name').value,code:$('code').value.trim().toUpperCase(),nonce:joinNonce})};
-$('recoverform').onsubmit=ev=>{ev.preventDefault();login('/recover',{code:$('recovercode').value.trim(),recovery:$('recoverkey').value.trim()})};
-function seat(p,i){if(!p)return '<div class="seat empty">Open seat</div>';let latest=state.actionEvents?.[state.actionEvents.length-1],lastActor=state.phase!=='done'&&latest?.name===p.name;let marks=(p.dealer?' D':'')+(p.host?' H':'')+(i===state.me?' YOU':'');let winner=state.phase==='done'&&state.result.some(r=>r.name===p.name&&r.amount>r.refund);let status=p.leaving?'Leaving after hand':p.sitting?'Sitting out':!p.online?'Away':p.missed?'Returning · posts BB':p.action||(lastActor?latest.action:'Ready');return '<div class="seat '+(p.turn?'active ':'')+(lastActor?'lastactor ':'')+(lastActor&&animateEvent?'recent ':'')+(i===state.me?'you ':'')+(p.folded?'folded ':'')+(winner?'winner':'')+'"><div class="seat-name">'+esc(p.name)+'<span class="tag">'+marks+'</span></div><div class="stack">● '+p.stack+(p.bet&&state.phase!=='done'?'<span class="bet"> · '+p.bet+'</span>':'')+'</div><div class="cards mini">'+displayCards(p.cards,i===state.me).map(c=>card(c)).join('')+'</div><div class="action">'+(p.turn?'<span class="turntag'+(state.paused?' paused':'')+'">'+(state.paused?'PAUSED':'TURN')+'</span>':'')+esc(winner?'Winner':status)+'</div></div>'}
+function renderTable(s){
+ if(tableHidden()){setHTML('top','');setHTML('bottom','');setHTML('board','');setHTML('chipflight','');lastBoardKey='';lastBoardCards=[];return}
+ renderBoard(s);setHTML('top',s.players.map(seat).join(''));setHTML('pot','<small>Pot</small>'+fmt(s.pot));
+}
+
+// ---------- between hands ----------
+const button=(label,action,cls='',extra='')=>'<button class="'+cls+'" '+extra+' onclick="'+action+'">'+label+'</button>';
+function resultBlock(s){
+ if(!s.result.length)return '';
+ const board=!tableHidden()&&s.board.length?'<div class="cards" style="justify-content:center;margin:4px 0 8px">'+s.board.map(c=>card(c)).join('')+'</div>':'';
+ return '<div class="block">'+board+s.result.map(x=>{const back=s.voided||x.amount===x.refund;return '<div class="line'+(back?'':' won')+'"><span class="who">'+esc(x.name)+' <small>'+esc(s.voided?'bets returned':back?'uncalled bet returned':x.hand)+(x.refund&&!back?' · includes '+fmt(x.refund)+' returned':'')+'</small></span><b>+'+fmt(x.amount)+'</b></div>'}).join('')+'</div>'}
+function standings(s){
+ const rows=s.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.stack-a.p.stack);
+ return '<div class="block"><h3>Chips</h3>'+rows.map(({p,i})=>{const mine=i===s.me,note=[p.host?'host':'',p.leaving?'leaving':p.sitting?'sitting out':!p.online?'away':p.missed?'returning, posts big blind':''].filter(Boolean).join(' · '),shown=!tableHidden()&&s.phase==='done'&&p.cards.length?displayCards(p.cards,mine):[];
+  const delta=mine&&handDelta&&handDelta.chips?'<b class="'+(handDelta.chips>0?'up':'down')+'">'+(handDelta.chips>0?'+':'−')+fmt(Math.abs(handDelta.chips))+'</b>':'';
+  return '<div class="line'+(mine?' me':'')+'"><span class="who">'+esc(p.name)+(mine?' (you)':'')+(note?' <small>'+note+'</small>':'')+'</span>'+(shown.length&&shown[0]!=='XX'?'<span class="cards mini">'+shown.map(c=>card(c)).join('')+'</span>':'')+delta+'<b>'+fmt(p.stack)+'</b></div>'}).join('')+'</div>'}
+function lobbyBlock(s){
+ let html=(s.host?'<div class="block joincard">'+(joinUrl?qrImage():'')+'<div><div class="small dim">Table code</div><div class="code">'+esc(s.code)+'</div><div class="small dim">'+(joinUrl?'Friends join your hotspot, then scan this.':'Turn on your hotspot and the join QR appears here.')+'</div></div></div>':'')
+  +'<div class="block"><h3>'+s.players.length+' of 6 players · '+fmt(s.settings.start)+' chips each</h3>'+s.players.map((p,i)=>'<div class="line'+(i===s.me?' me':'')+'"><span class="who">'+esc(p.name)+(i===s.me?' (you)':'')+(p.host||!p.online?' <small>'+(p.host?'host':'away')+'</small>':'')+'</span></div>').join('')+'</div>';
+ if(s.host){const seg=(on,label,action)=>'<button aria-pressed="'+on+'" onclick="'+action+'">'+label+'</button>',casual=s.settings.mode==='casual';
+  html+='<div class="block"><div class="setrow"><span>iPad in the middle</span><div class="seg">'+seg(!s.settings.sharedTable,'No',"send('display',{enabled:false})")+seg(!!s.settings.sharedTable,'Yes',"send('display',{enabled:true})")+'</div></div>'
+  +(s.hand||s.adjustments?.length?'':'<div class="setrow" style="margin-top:8px"><span>Smallest raise</span><div class="seg">'+seg(!casual,'Standard',"setMode('standard')")+seg(casual,'Call + 1',"setMode('casual')")+'</div></div>')+'</div>'}
+ return html}
+function setMode(mode){const {start,sb,bb,increase,timer,rebuy,latejoin}=state.settings;return send('settings',{settings:{start,sb,bb,increase,timer,rebuy,latejoin,mode}})}
+function restHTML(s){
+ const p=s.players[s.me],live=s.phase!=='lobby'&&s.phase!=='done',dealer=s.nextDealer!=null?s.players[s.nextDealer]:null,ready=s.players.filter(x=>x.stack>0&&!x.sitting).length;
+ let body=s.phase==='done'?resultBlock(s)+standings(s):live?standings(s):lobbyBlock(s),cta='';
+ if(live)cta='<p class="dim">A hand is being played. You are dealt in from the next one.</p>';
+ else{
+  if(p.stack===0&&s.settings.rebuy)cta+=button('Rebuy '+s.settings.start+' chips',"send('rebuy')",'gold big');
+  if(!p.ack)cta+='<p class="small">The host corrected chip balances.</p>'+button('Acknowledge updated balances',"send('ack')",'gold');
+  else if(s.pending)cta+='<p class="small dim">'+s.pending+' player(s) still have to accept the corrected balances.</p>';
+  const blocked=ready<2||s.pending?'disabled':'',deal=label=>button(label,"send('start')",'primary big',blocked);
+  if(ready<2)cta+='<p class="small dim">Needs two players with chips to deal.</p>';
+  const sit=button(p.sitting?(p.missed?'Return · post live BB':'Return to table'):'Sit out next hand',"send('sit')",'subtle');
+  if(s.canDeal&&s.nextDealer===s.me)cta+='<div class="dealerbox" role="alert"><strong>You\'re the dealer</strong></div>'+sit+deal('Deal the cards');
+  else if(s.host)cta+=(dealer?'<p class="small dim">'+esc(dealer.name)+' deals next. As host you can deal too.</p>':'')+sit+deal(s.phase==='done'?'Deal next hand':'Start game');
+  else cta+=sit+'<p class="dim" style="padding:8px">'+(dealer?'Waiting for '+esc(dealer.name)+' to deal.':'You are in. Waiting for the host to deal.')+'</p>';
+ }
+ return '<div class="restbody">'+body+'</div><div class="restcta">'+cta+'</div>'}
+function voteHTML(s){if(!s.resetVote)return '';
+ return '<div class="votebox"><h3>Reset the game? '+s.resetVote.yes+' of '+s.resetVote.total+' agreed</h3><p class="small">Everyone has to agree within 60 seconds. Bets go back first.</p><div class="row">'+button(s.host?'Cancel':'Keep playing',"send('vote_reset',{approve:false})",'warn')+(s.resetVote.mine?'':button('Approve reset',"send('vote_reset',{approve:true})",'primary'))+'</div></div>'}
+
+// ---------- menu ----------
+$('menubtn').onclick=()=>{menuOpen=!menuOpen;render();if(typeof window!=='undefined'&&window.scrollTo)try{window.scrollTo(0,0)}catch{}};
+function menuHTML(s){
+ const p=s.players[s.me],between=s.phase==='lobby'||s.phase==='done';let html='<h3>'+(s.host?'Host controls':'Your seat')+'</h3>';
+ if(!between){
+  if(s.host&&!s.resetVote)html+=button('Request reset (unanimous)',"if(confirm('Ask everyone to reset? Every seated player must agree. This hand is refunded.'))send('reset')",'subtle full');
+  return html+button(p.leaving?'Cancel leaving':'Leave after hand',"if(state.players[state.me].leaving||confirm('Fold at your next turn and leave after the hand? An all-in hand stays in play.'))send('leave')",'warn full','style="margin-top:8px"');
+ }
+ if(s.host){
+  html+='<p class="small dim">Seats, clockwise round the table. The dealer button stays with its player.</p>'+s.players.map((x,i)=>'<div class="line"><span class="who">'+(i+1)+'. '+esc(x.name)+(x.online?'':' <small>away</small>')+'</span>'+button('↑','moveSeat('+i+',-1)','subtle','aria-label="Move '+esc(x.name)+' earlier" '+(i?'':'disabled'))+button('↓','moveSeat('+i+',1)','subtle','aria-label="Move '+esc(x.name)+' later" '+(i<s.players.length-1?'':'disabled'))+'</div>').join('');
+  html+='<details><summary>Fix chips, change host, remove a player</summary>'+button('Adjust own chips','adjustStack('+s.me+')','subtle full')+s.players.map((x,i)=>({x,i})).filter(a=>a.i!==s.me).map(a=>'<div class="row wrap small" style="margin-top:10px"><strong style="flex:1 1 100%">'+esc(a.x.name)+'</strong>'+(a.x.online?button('Make host',"if(confirm('Transfer host control?'))send('transfer',{seat:"+a.i+"})",'subtle'):'')+(a.x.away&&!a.x.sitting?button('Sit out',"send('sit',{seat:"+a.i+"})",'subtle'):'')+button('Adjust chips','adjustStack('+a.i+')','subtle')+button('Kick',"if(confirm('Kick this player? Their chip balance will be preserved.'))send('kick',{seat:"+a.i+"})",'warn')+'</div>').join('')+'</details>';
+  if(s.departed?.length)html+='<h3 style="margin-top:12px">Left the table</h3>'+s.departed.map((a,i)=>'<div class="line"><span class="who">'+esc(a.name)+' <small>'+fmt(a.stack)+' chips · '+(a.kicked?'kicked':'can return')+'</small></span>'+(a.kicked?button('Allow return',"send('unkick',{seat:"+i+"})",'subtle'):'')+'</div>').join('');
+  html+=button('Reset session',"if(confirm('Reset session? Everyone goes back to the starting stack. Players stay seated and the old standings are saved.'))send('reset')",'warn full','style="margin-top:10px"');
+ }else if(s.hostAway)html+=button('Take over hosting',"if(confirm('The host has been offline for 60 seconds. Take over hosting?'))send('transfer')",'subtle full');
+ return html+button('Leave table',"if(confirm('Leave the table? Your current chips are saved.'))send('leave')",'warn full','style="margin-top:8px"')}
 function adjustStack(i){
  const p=state.players[i];if(!p)return;
  const value=prompt('Set new chip balance for '+p.name,p.stack);
@@ -918,79 +1047,78 @@ function adjustStack(i){
  if(reason===null||!reason.trim())return;
  if(confirm('Set '+p.name+' from '+p.stack+' to '+value+' chips? Everyone will need to acknowledge.'))send('adjust',{seat:i,stack:Number(value),reason:reason.trim()});
 }
-function guideText(s){const l=s.legal,p=s.players[s.me];if(!l)return '';let t=l.due?'To call, throw '+l.due+'.':'Nothing to call: check, or bet.';
- if(l.raiseAllowed&&l.maxRaise<l.fullMin)t+=' You can only raise by going all in ('+p.stack+').';
- else if(l.raiseAllowed)t+=l.due?' To raise, throw more than '+l.due+' (at least '+(l.minRaise-p.bet)+').':' To bet, throw at least '+(l.minRaise-p.bet)+'.';
- else if(l.due)t+=' Raising is closed: call or fold.';return t}
 function moveSeat(i,d){if(!state)return;const o=state.players.map((_,k)=>k),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];send('seats',{order:o})}
-function setRaise(value){if(!state?.legal?.raiseAllowed)return;const l=state.legal;const amount=Math.min(l.maxRaise,Math.max(l.minRaise,value));$('raiseAmount').value=String(amount);raiseDraft=String(amount)}
-function stepRaise(delta){const current=Number($('raiseAmount').value);setRaise((Number.isSafeInteger(current)?current:state.legal.minRaise)+delta)}
-function submitRaise(){const l=state?.legal,value=Number($('raiseAmount').value);if(!l?.raiseAllowed||!Number.isSafeInteger(value)||value<l.minRaise||value>l.maxRaise){showError('Enter a whole chip amount between '+(l?.minRaise||0)+' and '+(l?.maxRaise||0)+'.');return}send('raise',{amount:value})}
-function quickRaise(factor){if(!state?.legal?.raiseAllowed)return;const l=state.legal,p=state.players[state.me];const amount=Math.max(l.minRaise,Math.min(l.maxRaise,p.bet+l.due+Math.floor((state.pot+l.due)*factor)));$('raiseAmount').value=String(amount);raiseDraft=String(amount)}
 function configure(e){e.preventDefault();send('settings',{settings:{start:Number($('starting').value),sb:Number($('smallblind').value),bb:Number($('bigblind').value),increase:Number($('increase').value),timer:Number($('timer').value),rebuy:$('rebuy').checked,mode:$('mode').value,latejoin:$('latejoin').checked}})}
 $('settingsform').onsubmit=configure;
+$('displaytoggle').onclick=()=>{if(state?.host)return send('display',{enabled:!state.settings.sharedTable})};
+$('tabletoggle').onclick=()=>{showTable=!showTable;savePref('trainPokerShowTable',showTable?'1':'0');lastBoardKey='';render()};
+$('vibrationtoggle').onclick=()=>{if(typeof navigator==='undefined'||typeof navigator.vibrate!=='function'){showError('This phone\'s browser cannot vibrate. The gold bar still shows your turn.');return}vibrationOn=!vibrationOn;savePref('trainPokerVibrate',vibrationOn?'1':'0');if(vibrationOn)try{navigator.vibrate(35)}catch{}syncPrefs()};
+function syncPrefs(){
+ setText('tabletoggle','Show the table on my phone: '+(showTable?'on':'off'));$('tabletoggle').setAttribute('aria-pressed',String(showTable));
+ setText('vibrationtoggle','Buzz on my turn: '+(vibrationOn?'on':'off'));$('vibrationtoggle').setAttribute('aria-pressed',String(vibrationOn));
+ setText('soundtoggle','Sound: '+(soundOn?'on':'off'));for(const id of ['soundtoggle','soundquick'])$(id).setAttribute('aria-pressed',String(soundOn));
+ $('soundquick').setAttribute('aria-label','Sound '+(soundOn?'on':'off'));$('soundwave').setAttribute('d',soundOn?'M16 9a4.5 4.5 0 0 1 0 6M19 6a9 9 0 0 1 0 12':'M17 9l5 6M22 9l-5 6');
+}
+function playTurnSound(){
+ if(!soundOn||!audio||audio.state!=='running')return;
+ try{const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;osc.type='sine';osc.frequency.setValueAtTime(660,now);osc.frequency.setValueAtTime(880,now+.09);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.045,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.20);osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+.21)}catch{}
+}
+async function toggleSound(){
+ if(soundOn){soundOn=false}
+ else{
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('unsupported');audio=audio||new AC();await audio.resume();soundOn=audio.state==='running';if(!soundOn)throw Error('unsupported');playTurnSound()}catch{soundOn=false;showError('Sound is unavailable in this browser. The gold bar still shows your turn.')}
+ }
+ if(typeof TPSound!=='undefined')TPSound.enable(soundOn);
+ syncPrefs();
+}
+$('soundtoggle').onclick=toggleSound;$('soundquick').onclick=toggleSound;
+syncPrefs();
+
+// Join QR. The host plays at 127.0.0.1, which nobody else can open, so ask the engine for the hotspot address.
+function qrImage(){return '<img alt="Scan to join this table" src="/invite.svg?token='+encodeURIComponent(token)+'&for='+encodeURIComponent(joinUrl)+'">'}
+async function loadInvite(){if(!token||!state||state.me===null||document.hidden)return;const inLobby=state.phase==='lobby';if(!menuOpen&&!inLobby)return;let url='';try{url=(await req('/invite?token='+encodeURIComponent(token))).joinUrl||''}catch{}if(url!==joinUrl){joinUrl=url;render()}}
+
+// ---------- render ----------
+function renderRecords(s){
+ $('history').innerHTML=s.logs.filter(x=>!tableHidden()||!(/^(Flop|Turn|River):/.test(x))).slice().reverse().map(x=>'<div>'+esc(x)+'</div>').join('');
+ $('sessionhistory').innerHTML=(s.history||[]).slice().reverse().map(h=>'<div class="historyhand"><strong>Hand '+h.hand+' · '+h.pot+' chips</strong><div>'+h.result.map(x=>esc(x.name)+' +'+x.amount).join(' · ')+'</div></div>').join('')||'<div class="small dim">No completed hands yet.</div>';
+ const boundary=s.phase==='lobby'||s.phase==='done';
+ const ledgerRow=x=>'<div class="row between-row small wrap" style="margin-top:8px;overflow-wrap:anywhere"><strong>'+esc(x.name)+'</strong><span>Stack '+x.stack+' · '+(x.bought===null||x.bought===undefined?'prior buy-in untracked':'Bought '+x.bought+(boundary||x.net!==undefined?' · Poker net '+((x.net??(x.stack-x.bought-(x.admin_delta||0)))>=0?'+':'')+(x.net??(x.stack-x.bought-(x.admin_delta||0))):''))+(x.admin_delta?' · Manual '+(x.admin_delta>0?'+':'')+x.admin_delta:'')+'</span></div>';
+ const adjusted=a=>'<p class="small">'+esc(a.host)+' changed '+esc(a.name)+': '+a.before+' → '+a.after+' ('+esc(a.reason)+')</p>';
+ $('ledger').innerHTML='<p><strong>Current session</strong></p>'+[...s.players,...(s.retired||[])].map(ledgerRow).join('');
+ $('adjustments').innerHTML=(s.adjustments||[]).slice().reverse().map(adjusted).join('');
+ $('previous').innerHTML=(s.previous||[]).slice().reverse().map(x=>'<hr style="border:0;border-top:1px solid #405b4a"><p><strong>Session '+x.session+' · '+x.hands+' hands</strong></p>'+x.players.map(ledgerRow).join('')+(x.adjustments||[]).map(adjusted).join('')).join('');
+}
+function renderMenu(s){
+ setText('handlabel','Session '+s.session+' · '+(s.hand?'Hand '+s.hand:'Lobby'));setText('blindlabel',(s.settings.mode==='casual'?'Casual':'Standard')+' · Blinds '+s.sb+' / '+s.bb);
+ $('displaypanel').classList.toggle('hide',!s.host);setText('displayinfo',s.settings.sharedTable?'The iPad shows the table. Phones show only your own hand. Turn this off if the iPad dies; the hand carries on.':'Phones show the whole table. With an iPad open at /table, turn this on so phones show only your own hand.');setText('displaytoggle',s.settings.sharedTable?'Switch to phone-only mode':'Enable shared table mode');
+ setText('tablecode',s.code);setText('recoverykey',s.recovery);
+ const local=location.hostname==='localhost'||location.hostname==='127.0.0.1';setText('url',joinUrl?joinUrl.split('/?')[0]:local?'Friends: use the hotspot gateway address (Router in Wi-Fi settings) + :'+(location.port||'8765'):location.origin);setHTML('inviteqr',joinUrl?'<div class="joincard" style="margin:6px 0">'+qrImage()+'</div>':'');
+ $('settingspanel').classList.toggle('hide',!s.host||s.phase!=='lobby');
+ if(lastSetting!==JSON.stringify(s.settings)){lastSetting=JSON.stringify(s.settings);$('starting').value=s.settings.start;$('smallblind').value=s.settings.sb;$('bigblind').value=s.settings.bb;$('increase').value=s.settings.increase;$('timer').value=s.settings.timer;$('rebuy').checked=s.settings.rebuy;$('mode').value=s.settings.mode||'standard';$('latejoin').checked=!!s.settings.latejoin}
+ renderRecords(s);
+ const html=menuHTML(s);if(html!==lastMenu){const box=$('menupanel'),opened=box.querySelector('details')?.open;box.innerHTML=html;if(opened&&box.querySelector('details'))box.querySelector('details').open=true;lastMenu=html}
+}
 function render(){
-const s=state;if(!s||s.me===null){$('join').classList.remove('hide');$('game').classList.add('hide');cardsHidden=true;for(const id of ['privatecards','top','bottom','actionpanel','board','eventline'])setHTML(id,'');lastControl='';peek=false;lastEventKey='';lastBoardKey='';lastBoardCards=[];lastPrivateKey='';lastPot=null;return}
-$('join').classList.add('hide');$('game').classList.remove('hide');syncView();
-$('displaypanel').classList.toggle('hide',!s.host);setText('displayinfo',s.settings.sharedTable?'Shared table mode is active':'Phone-only mode is active');setText('displaytoggle',s.settings.sharedTable?'Switch to phone-only mode':'Enable shared table mode');
-$('handlabel').textContent='Session '+s.session+' · '+(s.hand?'Hand '+s.hand:'Lobby');
-$('blindlabel').textContent=(s.settings.mode==='casual'?'Casual':'Standard')+' · Blinds '+s.sb+' / '+s.bb;
-const seconds=s.deadline?Math.max(0,Math.ceil(s.deadline-s.now)):null;
-$('phase').textContent=s.paused?'Paused · reconnecting players':(s.phase==='lobby'?'Waiting for players':s.phase==='done'?(s.voided?'Hand voided · bets returned':'Hand complete'):s.phase)+(seconds!==null?' · '+seconds+'s':'');
-if(s.pot!==lastPot){$('pot').innerHTML='<span class="'+(animateEvent?'pot-bump':'')+'">● '+s.pot+'</span>';lastPot=s.pot;}
-renderTurn(s);renderPrivate(s);if(typeof TPPhone!=='undefined')TPPhone.render(s);
-const meNow=s.players[s.me],inHand=s.phase!=='lobby'&&s.phase!=='done'&&!!meNow.cards.length,handKey=s.session+'|'+s.hand;
-if(handKey!==menuHand){menuHand=handKey;menuOpen=false}
-const focus=inHand&&!menuOpen;$('game').classList.toggle('inhand',inHand);$('game').classList.toggle('between',s.phase==='lobby'||s.phase==='done');$('game').classList.toggle('focus',focus);
-setText('menubtn',menuOpen?'Back to game':'Menu');$('menubtn').setAttribute('aria-pressed',String(menuOpen));
-if(focus!==wasFocus){wasFocus=focus;if(!menuOpen&&typeof window!=='undefined'&&window.scrollTo)try{window.scrollTo(0,0)}catch{}}
-if(tableHidden()){setHTML('top','');setHTML('bottom','');setHTML('board','');setHTML('chipflight','');lastBoardKey='';lastBoardCards=[]}
-else{renderBoard(s);let seats=Array.from({length:6},(_,i)=>seat(s.players[i],i));setHTML('top',seats.slice(0,3).join(''));setHTML('bottom',seats.slice(3).join(''))}
-$('tablecode').textContent=s.code;$('recoverykey').textContent=s.recovery;
-$('url').textContent=location.hostname==='localhost'||location.hostname==='127.0.0.1'?'Friends: use the hotspot gateway address (Router in Wi-Fi settings) + :'+(location.port||'8765'):location.origin;
-$('history').innerHTML=s.logs.filter(x=>!tableHidden()||!(/^(Flop|Turn|River):/.test(x))).slice().reverse().map(x=>'<div>'+esc(x)+'</div>').join('');
-$('sessionhistory').innerHTML=(s.history||[]).slice().reverse().map(h=>'<div class="historyhand"><strong>Hand '+h.hand+' · '+h.pot+' chips</strong><div>'+h.result.map(x=>esc(x.name)+' +'+x.amount).join(' · ')+'</div></div>').join('')||'<div class="small dim">No completed hands yet.</div>';
-const boundary=s.phase==='lobby'||s.phase==='done';
-const ledgerRow=x=>'<div class="row between small wrap" style="margin-top:8px;overflow-wrap:anywhere"><strong>'+esc(x.name)+'</strong><span>Stack '+x.stack+' · '+(x.bought===null||x.bought===undefined?'prior buy-in untracked':'Bought '+x.bought+(boundary||x.net!==undefined?' · Poker net '+((x.net??(x.stack-x.bought-(x.admin_delta||0)))>=0?'+':'')+(x.net??(x.stack-x.bought-(x.admin_delta||0))):''))+(x.admin_delta?' · Manual '+(x.admin_delta>0?'+':'')+x.admin_delta:'')+'</span></div>';
-$('ledger').innerHTML='<p><strong>Current session</strong></p>'+[...s.players,...(s.retired||[])].map(ledgerRow).join('');
-$('adjustments').innerHTML=(s.adjustments||[]).slice().reverse().map(a=>'<p class="small">'+esc(a.host)+' changed '+esc(a.name)+': '+a.before+' → '+a.after+' ('+esc(a.reason)+')</p>').join('');
-$('previous').innerHTML=(s.previous||[]).slice().reverse().map(x=>'<hr style="border:0;border-top:1px solid #405b4a"><p><strong>Session '+x.session+' · '+x.hands+' hands</strong></p>'+x.players.map(ledgerRow).join('')+(x.adjustments||[]).map(a=>'<p class="small">'+esc(a.host)+' changed '+esc(a.name)+': '+a.before+' → '+a.after+' ('+esc(a.reason)+')</p>').join('')).join('');
-$('settingspanel').classList.toggle('hide',!s.host||s.phase!=='lobby');
-if(lastSetting!==JSON.stringify(s.settings)){lastSetting=JSON.stringify(s.settings);$('starting').value=s.settings.start;$('smallblind').value=s.settings.sb;$('bigblind').value=s.settings.bb;$('increase').value=s.settings.increase;$('timer').value=s.settings.timer;$('rebuy').checked=s.settings.rebuy;$('mode').value=s.settings.mode||'standard';$('latejoin').checked=!!s.settings.latejoin;}
-const p=s.players[s.me];let html='';
-if(s.phase==='lobby'||s.phase==='done'){
-if(s.result.length)html='<h2>Hand result</h2>'+s.result.map(x=>'<div class="payout"><div class="row between result"><span>'+esc(x.name)+' · '+esc(s.voided?'Voided hand refunded':x.amount===x.refund?'Uncalled bet returned':x.hand)+'</span><span>+'+x.amount+'</span></div>'+(x.refund&&x.amount>x.refund?'<div class="small dim">Includes '+x.refund+' returned</div>':'')+(!tableHidden()&&x.cards.length?'<div class="cards mini winner-cards">'+x.cards.map(c=>card(cardsHidden&&x.name===p.name&&p.cards.includes(c)?'XX':c)).join('')+'</div>':'')+'</div>').join('')+'<hr style="border:0;border-top:1px solid #506758;margin:12px 0">';
-else html='<h2>'+s.players.length+' of 6 players joined</h2><p class="small dim">Each player starts with '+s.settings.start.toLocaleString()+' virtual chips.</p>';
-if(p.stack===0&&s.settings.rebuy)html+='<button class="full" onclick="send(\'rebuy\')">Rebuy '+s.settings.start+' chips</button>';
-if(s.pending||!p.ack)html+='<p class="small" style="color:var(--gold)">Balances updated · '+s.pending+' participating player(s) must acknowledge before the next hand.</p>'+(!p.ack?'<button class="gold full" onclick="send(\'ack\')">Acknowledge updated balances</button>':'');
-const blocked=s.players.filter(x=>x.stack>0&&!x.sitting).length<2||s.pending,dealer=s.nextDealer!=null?s.players[s.nextDealer]:null,dealBtn=label=>'<button class="primary full" style="margin-top:8px" '+(blocked?'disabled':'')+' onclick="send(\'start\')">'+label+'</button>';
-if(s.canDeal&&s.nextDealer===s.me)html='<div class="dealerbox" role="alert"><strong>You\'re the dealer</strong>Deal the cards when everyone is ready.'+dealBtn('Deal the cards')+'</div>'+html;
-else if(s.host)html+=(dealer?'<p class="small dim">'+esc(dealer.name)+' deals next. As host you can also deal.</p>':'')+dealBtn(s.phase==='done'?'Deal next hand':'Start game');
-else html+='<p class="small dim">'+(dealer?'Waiting for '+esc(dealer.name)+' to deal.':'Waiting for the host to deal.')+'</p>';
-html+='<button class="full subtle" style="margin-top:8px" onclick="send(\'sit\')">'+(p.sitting?(p.missed?'Return · post live BB':'Return to table'):'Sit out next hand')+'</button>';
-html+='<button class="warn full" style="margin-top:8px" onclick="if(confirm(\'Leave the table? Your current chips are saved.\'))send(\'leave\')">Leave table</button>';
-if(s.host){
-let others=s.players.map((x,i)=>({x,i})).filter(a=>a.i!==s.me);
-html+='<details style="margin-top:12px"><summary>Host controls · reset or manage seats</summary><p class="small dim">Reset archives the current standings and restores equal chips without removing players.</p><button class="warn full" onclick="if(confirm(\'Reset session? All chip balances will return to the starting stack. Players stay seated; previous standings are saved.\'))send(\'reset\')">Reset session</button>';
-html+='<button class="full subtle" style="margin-top:8px" onclick="adjustStack('+s.me+')">Adjust own chips</button>';
-html+='<p class="small dim" style="margin:12px 0 4px">Seating order, clockwise round the table. The dealer button stays with its player.</p>'+s.players.map((x,i)=>'<div class="row between small" style="margin-top:4px"><span>'+(i+1)+'. '+esc(x.name)+'</span><span class="row"><button class="subtle" aria-label="Move '+esc(x.name)+' earlier" '+(i?'':'disabled')+' onclick="moveSeat('+i+',-1)">↑</button><button class="subtle" aria-label="Move '+esc(x.name)+' later" '+(i<s.players.length-1?'':'disabled')+' onclick="moveSeat('+i+',1)">↓</button></span></div>').join('');
-if(others.length)html+=others.map(a=>'<div class="row between small wrap" style="margin-top:8px"><span>'+esc(a.x.name)+(a.x.online?'':' · Away')+'</span>'+(a.x.online?'<button onclick="if(confirm(\'Transfer host control?\'))send(\'transfer\',{seat:'+a.i+'})">Make host</button>':'')+((a.x.away&&!a.x.sitting)?'<button onclick="send(\'sit\',{seat:'+a.i+'})">Sit out</button>':'')+'<button onclick="adjustStack('+a.i+')">Adjust chips</button><button class="warn" onclick="if(confirm(\'Kick this player? Their chip balance will be preserved.\'))send(\'kick\',{seat:'+a.i+'})">Kick</button>'+'</div>').join('');
-if(s.departed?.length)html+='<p class="small dim">Departed seats</p>'+s.departed.map((a,i)=>'<div class="row between small wrap"><span>'+esc(a.name)+' · '+a.stack+' chips · '+(a.kicked?'Kicked':'Can return')+'</span>'+(a.kicked?'<button onclick="send(\'unkick\',{seat:'+i+'})">Allow return</button>':'')+'</div>').join('');
-html+='</details>';
-}else if(s.hostAway)html+='<button class="full subtle" style="margin-top:8px" onclick="if(confirm(\'The host has been offline for 60 seconds. Take over hosting?\'))send(\'transfer\')">Take over hosting</button>';
-}else{
-html='';
-if(s.legal){let l=s.legal;html+='<h2 style="color:var(--gold)">Your turn</h2><p class="guide">'+esc(guideText(s))+'</p><div class="controls"><button class="warn" onclick="send(\'fold\')">Fold</button><button class="primary" onclick="send(\''+(l.due?'call':'check')+'\')">'+(l.due?'Call '+l.due:'Check')+'</button><button class="gold" '+(!l.allin?'disabled':'')+' onclick="if(confirm(\'Go all in?\'))send(\'allin\')">All in</button></div>';
-if(l.raiseAllowed&&l.maxRaise<l.fullMin)html+='<p class="small dim">Minimum full raise to '+l.fullMin+'. Your stack allows only a short all-in.</p>';else if(l.raiseAllowed){html+='<div class="row between small dim" style="margin-top:10px"><span>Raise to (total this round)</span><span>Min '+l.minRaise+'</span></div><div class="raise"><input id="raiseAmount" aria-label="Raise to amount" type="number" inputmode="numeric" min="'+l.minRaise+'" max="'+l.maxRaise+'" value="'+(raiseDraft===null?l.minRaise:esc(raiseDraft))+'" oninput="raiseDraft=this.value"><button onclick="submitRaise()">Raise</button></div><div class="row" style="margin-top:6px"><button class="quick" onclick="quickRaise(.5)">½ Pot</button><button class="quick" onclick="quickRaise(1)">Pot</button><button class="quick" onclick="setRaise(state.legal.maxRaise)">Max</button></div><div class="row" style="margin-top:6px"><button class="quick" onclick="stepRaise(-state.bb)">− '+s.bb+'</button><button class="quick" onclick="setRaise(state.legal.minRaise)">Min</button><button class="quick" onclick="stepRaise(state.bb)">+ '+s.bb+'</button></div>'}}
-else html+='<div class="small dim" style="text-align:center">'+(s.paused?'Waiting for enough players to reconnect. Timers paused; all bets are returned if the pause lasts three minutes.':s.turn!==null?'Waiting for '+esc(s.players[s.turn].name)+'…':'Dealing…')+'</div>';
-if(s.resetVote){
-html+='<div class="panel" style="margin:12px 0 0"><h3>Reset requested · '+s.resetVote.yes+'/'+s.resetVote.total+' approved</h3><p class="small dim">All seated players must approve within 60 seconds. Bets are returned first.</p><div class="controls">'+(s.resetVote.mine?'':'<button class="primary" onclick="send(\'vote_reset\',{approve:true})">Approve reset</button>')+'<button class="warn" onclick="send(\'vote_reset\',{approve:false})">'+(s.host?'Cancel':'Keep playing')+'</button></div></div>';
-}else if(s.host)html+='<button class="subtle full" style="margin-top:10px" onclick="if(confirm(\'Request a reset? Every seated player must approve before the hand is refunded.\'))send(\'reset\')">Request reset (unanimous)</button>';
-html+='<button class="subtle full" style="margin-top:8px" onclick="if(state.players[state.me].leaving||confirm(\'Fold at your next turn and leave after the hand? An all-in hand will stay in play.\'))send(\'leave\')">'+(p.leaving?'Cancel leaving':'Leave after hand')+'</button>';
+ const s=state,seated=!!s&&s.me!==null,g=$('game').classList;
+ $('join').classList.toggle('hide',seated);g.toggle('hide',!seated);$('brand').classList.toggle('hide',seated&&!menuOpen);
+ if(!seated){cardsHidden=true;for(const id of ['privatecards','top','bottom','actionpanel','menupanel','board','eventline'])setHTML(id,'');lastControl=lastMenu=lastEventKey=lastBoardKey=lastPrivateKey='';peek=menuOpen=raiseOpen=false;lastBoardCards=[];return}
+ const inHand=playing(s),handKey=s.session+'|'+s.hand;if(handKey!==menuHand){menuHand=handKey;menuOpen=false;$('brand').classList.add('hide')}
+ g.toggle('menu',menuOpen);g.toggle('focus',inHand&&!menuOpen);g.toggle('rest',!inHand&&!menuOpen);g.toggle('shared-mode',tableHidden());g.toggle('nocards',s.players[s.me].folded);
+ setText('menubtn',menuOpen?'Back to game':'Menu');$('menubtn').setAttribute('aria-pressed',String(menuOpen));
+ syncPrefs();renderTurn(s);renderPrivate(s);renderTable(s);renderMenu(s);renderPlay(s);
+ if(typeof TPPhone!=='undefined')TPPhone.render(s);
+ const html=inHand?'<p class="guide">'+esc(guideText(s))+'</p>'+voteHTML(s):restHTML(s);
+ if(html!==lastControl){const scroller=$('actionpanel').querySelector('.restbody'),at=scroller?.scrollTop||0;$('actionpanel').innerHTML=html;lastControl=html;if(at){const next=$('actionpanel').querySelector('.restbody');if(next)next.scrollTop=at}}
 }
-const box=$('actionpanel');if(html!==lastControl){if(document.activeElement?.id==='raiseAmount'&&s.legal?.raiseAllowed){return}const opened=box.querySelector('details')?.open;box.innerHTML=html;if(opened&&box.querySelector('details'))box.querySelector('details').open=true;lastControl=html;}
-}
-poll();setInterval(poll,700);
+
+// ---------- staying in the game ----------
+// The phone's Back gesture closes the sheet or menu instead of leaving the table; a second Back leaves.
+function guardBack(){if(typeof history!=='undefined'&&history.pushState&&!history.state?.tp)try{history.pushState({tp:1},'')}catch{}}
+window.addEventListener('popstate',()=>{if(!state||state.me===null)return;if(raiseOpen||menuOpen){raiseOpen=menuOpen=false;render();guardBack();return}showError('Go back once more to leave the page. Your seat is kept.');setTimeout(guardBack,3000)});
+// Keep the screen awake while seated. Browsers allow this only on the host phone (localhost is a secure page).
+let wake=null;async function keepAwake(){if(wake||document.hidden||!state||state.me===null||typeof navigator==='undefined'||!navigator.wakeLock)return;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch{wake=null}}
+poll();setInterval(poll,700);setInterval(()=>{loadInvite();keepAwake()},2500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){catchingUp=true;coverCards()}else poll()});
 window.addEventListener('pagehide',()=>{catchingUp=true;coverCards()});
 </script><script src="/fx/phone.js"></script></body></html>"""
@@ -1449,8 +1577,8 @@ T.draw=function(c,v){ctx=c;ctx.setTransform(v.dpr,0,0,v.dpr,0,0);ctx.clearRect(0
 """
 PHONE_FX_JS=r"""/* Train Poker phone FX: your cards and chips as objects you handle.
    Squeeze a card corner to peek, swipe the cards up then tap Fold to fold, double-tap the felt to knock (check),
-   tap chips into your hand (tap the stack to take one back), or type an amount, then flick the
-   stack up to throw it. Every throw maps to a normal server action; the server stays authoritative. */
+   tap chips into your hand (tap the stack to take one back), then flick the stack up to throw it.
+   The canvas fills whatever height the page gives it, so it never makes the screen scroll. Every throw maps to a normal server action; the server stays authoritative. */
 (function(){
 'use strict';
 var DENOMS=[{v:1,face:'#f1ede3',rim:'#2f5fb3',ink:'#1d2b45'},{v:5,face:'#c0392b',rim:'#f8efe2',ink:'#fff'},{v:25,face:'#1d7a49',rim:'#f4f0e4',ink:'#fff'},{v:100,face:'#1f2023',rim:'#efe3bf',ink:'#efe3bf'},
@@ -1463,54 +1591,45 @@ try{haptics=localStorage.getItem('trainPokerHaptics')!=='0'}catch(e){}
 function buzz(p){if(haptics&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 function snd(n,a,b){if(window.TPSound&&soundOn)window.TPSound[n](a,b)}
 function S(){return typeof state!=='undefined'?state:null}
-function me(){var s=S();return s&&s.me!==null?s.players[s.me]:null}
-function fmt(n){return Number(n).toLocaleString('en-IN')}
 function rack(){var p=me(),st=p?p.stack+p.bet:0,list=DENOMS.filter(function(d){return d.v<=Math.max(1,st/3)});return list.slice(-6)}
 function greedy(a,list){var out=[];list.slice().reverse().forEach(function(d){var n=Math.floor(a/d.v);a-=n*d.v;while(n-->0)out.push(d)});return out}
 function nice(a){var list=rack(),out={};list.forEach(function(d,i){var k=Math.min(NICE[DENOMS.indexOf(d)]||2,Math.floor(a/d.v));if(i===list.length-1)k=0;out[d.v]=k;a-=k*d.v});
  greedy(a,list).forEach(function(d){out[d.v]=(out[d.v]||0)+1});return out}
 function sum(l){return l.reduce(function(a,c){return a+c.d.v},0)}
 function invTotal(){return Object.keys(inv).reduce(function(a,k){return a+k*inv[k]},0)}
-function L(){var cw=Math.min(106,W*.27),ch=cw*1.4;return {cw:cw,ch:ch,cy:20+ch/2+14,felt:{x:W/2,y:20+ch+92,rx:Math.min(130,W*.3),ry:48},rackY:H-46}}
-function cardPos(k){var l=L();return {x:W/2+(k?1:-1)*l.cw*.56,y:l.cy,rot:k?.06:-.06}}
+// Tall canvas: cards above, bet circle below. Short canvas (small phone, or the board is on it too): side by side.
+function L(){var top=H-98,cw,ch;
+ if(top<236){ch=Math.max(60,Math.min(150,top-20));cw=Math.min(ch/1.4,W*.27);ch=cw*1.4;var left=14+cw*2.2;
+  return {cw:cw,ch:ch,cx:10+cw*1.12,cy:top/2+3,felt:{x:(left+W)/2,y:top/2+12,rx:(W-left)/2-12,ry:Math.min(44,top*.32)},rackY:H-46,side:true}}
+ var room=top-126;cw=Math.min(112,W*.29,(room-18)/1.4);ch=cw*1.4;return {cw:cw,ch:ch,cx:W/2,cy:12+room/2,felt:{x:W/2,y:top-54,rx:Math.min(140,W*.34),ry:46},rackY:H-46}}
+function cardPos(k){var l=L();return {x:l.cx+(k?1:-1)*l.cw*.56,y:l.cy,rot:k?.06:-.06}}
 function rackPt(i,n){return {x:W/2+(i-(n-1)/2)*Math.min(58,(W-24)/n),y:L().rackY}}
-function legal(){var s=S();return s&&s.legal&&!s.paused&&s.turn===s.me?s.legal:null}
+function legal(){return myLegal()}
 function say(t,bad){hint={t:t,a:3,bad:!!bad};if(bad){shakeT=.35;buzz([40])}}
 function setHand(n){var p=me();if(!p)return;n=Math.max(0,Math.min(p.stack,n|0));inv=nice(p.stack-n);var l=rack(),f=L().felt;
  hand=greedy(n,l).map(function(d,k){var r=rackPt(l.indexOf(d),l.length);return {d:d,x:r.x,y:r.y,wob:.5,ph:k}});if(n)snd('rattle',Math.min(6,hand.length),.4)}
 function addChip(d){var p=me();if(!p||sum(hand)+d.v>p.stack){say('Not enough chips',true);return}
  if(!inv[d.v]){inv=nice(p.stack-sum(hand));if(!inv[d.v]){say('Break: pick another chip',true);return}}
- inv[d.v]--;var l=rack(),r=rackPt(l.indexOf(d),l.length);hand.push({d:d,x:r.x,y:r.y-20,wob:.6,ph:0});buzz(6);snd('clack',.35)}
-function removeChip(){var c=hand.pop();if(!c)return;inv[c.d.v]=(inv[c.d.v]||0)+1;buzz(5);snd('clack',.25)}
-function throwHand(vx,vy){
- var s=S(),p=me(),l=legal(),amt=sum(hand);if(!amt){say('Tap chips first, or type an amount');return false}
- if(!l){say(s&&s.turn!==null&&s.turn!==undefined&&s.players[s.turn]?'Wait: it is '+s.players[s.turn].name+"'s turn":'Wait for your turn',true);return false}
- var all=amt>=p.stack,kind,extra={};
- if(all){if(!l.allin){say('All in is not available',true);return false}kind='allin'}
- else if(amt===l.due&&l.due>0)kind='call';
- else if(amt<l.due){say('To call, throw '+fmt(l.due),true);return false}
- else{var target=p.bet+amt;if(!l.raiseAllowed){say('Raising is closed: call '+fmt(l.due)+' or fold',true);return false}
-  if(target<l.minRaise){say('To '+(l.due?'raise':'bet')+', throw at least '+fmt(l.minRaise-p.bet),true);return false}kind='raise';extra={amount:target}}
- hand.forEach(function(c,i){c.vx=vx*.4+(Math.random()-.5)*140;c.vy=Math.min(-900,vy)-i*14;c.a=1;c.wob=.9;fly.push(c)});hand=[];
- buzz([12,40,30]);snd('rattle',6,.6);send(kind,extra);return true}
-function knock(x,y){ripples.push({x:x,y:y,t:0},{x:x+5,y:y+3,t:-.12});buzz([15,70,15]);snd('knock');var l=legal(),s=S();
- if(!l){say('Wait for your turn',true);return}if(l.due>0){say("Can't check: call "+fmt(l.due)+' or fold',true);return}send('check')}
+ inv[d.v]--;var l=rack(),r=rackPt(l.indexOf(d),l.length);hand.push({d:d,x:r.x,y:r.y-20,wob:.6,ph:0});buzz(6);snd('clack',.35);sync()}
+function removeChip(){var c=hand.pop();if(!c)return;inv[c.d.v]=(inv[c.d.v]||0)+1;buzz(5);snd('clack',.25);sync()}
+function launch(vx,vy){hand.forEach(function(c,i){c.vx=vx*.4+(Math.random()-.5)*140;c.vy=Math.min(-900,vy)-i*14;c.a=1;c.wob=.9;fly.push(c)});hand=[];buzz([12,40,30]);snd('rattle',6,.6)}
+function throwHand(vx,vy){var plan=planThrow(sum(hand));if(plan.error){say(plan.error,true);return false}launch(vx,vy);sync();send(plan.kind,plan.extra);return true}
+// Chips fly for the Call and Raise buttons too.
+function toss(n){setHand(n);launch(0,-1400);sync()}
+// The bar under the canvas says what the stacked chips would do.
+var shown='';function sync(){var amt=sum(hand),plan=amt?planThrow(amt):{},key=amt+'|'+(plan.label||plan.error||'');if(key===shown)return;shown=key;
+ $('game').classList.toggle('stacked',amt>0);$('throwgo').textContent=plan.label?'Throw \u00b7 '+plan.label:plan.error||'';$('throwgo').disabled=!plan.kind}
+function knock(x,y,real){ripples.push({x:x,y:y,t:0},{x:x+5,y:y+3,t:-.12});buzz([15,70,15]);snd('knock');var l=legal(),s=S();
+ if(!l){say('Wait for your turn',true);return}if(l.due>0){say("Can't check: call "+fmt(l.due)+' or fold',true);return}if(real)send('check')}
 function fold(){var l=legal();if(!l){say('Fold on your turn',true);return false}foldT=0;buzz([30]);snd('slide',.6);send('fold');return true}
-// A swipe up only arms the Fold button (a scroll that starts on the cards must never fold you).
+// A swipe up only arms the Fold button: folding by accident is worse than one more tap.
 function swipeFold(){if(!legal()){say('Fold on your turn',true);return}var b=$('foldnear');
- if(b&&typeof b.onclick==='function'&&!b.disabled){b.onclick();buzz(15);say(b.classList.contains('armed')?'Tap Fold to confirm':'',false)}else fold()}
+ if(b&&typeof b.onclick==='function'&&!b.disabled){b.onclick();buzz(15);if(b.classList.contains('armed'))say('Tap Fold to confirm')}else fold()}
 
 // ---------- pointer ----------
 function local(q,k){var c=cardPos(k),dx=q.x-c.x,dy=q.y-c.y,co=Math.cos(-c.rot),si=Math.sin(-c.rot);return {x:dx*co-dy*si,y:dx*si+dy*co}}
 function onCard(q){var l=L();for(var k=1;k>=0;k--){var u=local(q,k);if(Math.abs(u.x)<=l.cw/2&&Math.abs(u.y)<=l.ch/2)return {k:k,u:u}}return null}
 function P(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,cx:e.clientX,cy:e.clientY,t:performance.now()}}
-// The page scrolls when a finger lands on empty felt; only touches on cards, the chip rack or
-// your stacked bet are kept for gestures (CSS allows vertical panning, this cancels it).
-function grabs(q){var p=me(),l=L();if(!p)return false;var list=rack();
- for(var i=0;i<list.length;i++){var r=rackPt(i,list.length);if(Math.abs(q.x-r.x)<26&&q.y>r.y-60&&q.y<r.y+30)return true}
- if(hand.length&&Math.abs(q.x-l.felt.x)<l.felt.rx&&Math.abs(q.y-l.felt.y)<l.felt.ry+20)return true;
- return !!(p.cards.length&&!p.folded&&foldT<0&&onCard(q))}
-cv.addEventListener('touchstart',function(e){var t=e.touches&&e.touches[0];if(t&&e.cancelable&&grabs(P(t)))e.preventDefault()},{passive:false});
 cv.addEventListener('pointerdown',function(e){
  var q=P(e),p=me(),l=L();if(!p)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
  var list=rack();for(var i=0;i<list.length;i++){var r=rackPt(i,list.length);if(Math.abs(q.x-r.x)<26&&q.y>r.y-60&&q.y<r.y+30){addChip(list[i]);return}}
@@ -1519,7 +1638,7 @@ cv.addEventListener('pointerdown',function(e){
  if(c){var corner=c.u.y>l.ch*.12&&Math.abs(c.u.x)>l.cw*.12;
   if(corner){peelSide[c.k]=c.u.x>0?1:-1;drag={kind:'peel',k:c.k,x:q.x,y:q.y};hapticStep[c.k]=0;movePeel(q);return}
   drag={kind:'cards',x:q.x,y:q.y,cy0:q.cy,dy:0,s:[q],moved:false};clearTimeout(holdTimer);holdTimer=setTimeout(function(){if(drag&&drag.kind==='cards'&&!drag.moved){drag.peek=true;openTarget=1;buzz(12)}},230);return}
- if(lastTap&&q.t-lastTap.t<380&&Math.hypot(q.x-lastTap.x,q.y-lastTap.y)<50){lastTap=null;knock(q.x,q.y)}else{lastTap=q;ripples.push({x:q.x,y:q.y,t:.3,small:true})}
+ if(lastTap&&q.t-lastTap.t<380&&Math.hypot(q.x-lastTap.x,q.y-lastTap.y)<50){lastTap=null;knock(q.x,q.y,true)}else{lastTap=q;ripples.push({x:q.x,y:q.y,t:.3,small:true})}
 });
 function movePeel(q){var k=drag.k,l=L(),u=local(q,k),C={x:peelSide[k]*l.cw/2,y:l.ch/2};u.x=Math.max(-l.cw/2,Math.min(l.cw/2,u.x));u.y=Math.max(-l.ch/2,Math.min(l.ch/2,u.y));
  var d=Math.hypot(u.x-C.x,u.y-C.y),lift=Math.min(1,d/(l.ch*.95));peelPt[k]=u;peelTarget[k]=lift;var step=Math.floor(lift*6);
@@ -1537,31 +1656,16 @@ function up(e,cancel){if(!drag)return;var d=drag,q=P(e);drag=null;clearTimeout(h
 cv.addEventListener('pointerup',function(e){up(e,false)});cv.addEventListener('pointercancel',function(e){up(e,true)});
 cv.addEventListener('contextmenu',function(e){e.preventDefault()});
 
-// ---------- controls under the canvas ----------
-$('fxpick').onclick=function(){var n=Number($('fxamount').value);if(!Number.isSafeInteger(n)||n<0){say('Type a whole number of chips',true);return}var p=me();if(p&&n>p.stack){say('You have '+fmt(p.stack),true);n=p.stack}setHand(n)};
-(function(){var row=$('fxcardrow');['peekbutton','cardtoggle','foldnear'].forEach(function(id){var b=$(id);if(b&&row)row.appendChild(b)})})();
-$('fxamount').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('fxpick').onclick()}};
-$('fxthrow').onclick=function(){throwHand(0,-1400)};
-$('fxpills').onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var v=b.getAttribute('data-v');if(v==='clear'){setHand(0);return}setHand(Number(v))};
+// ---------- the bar under the canvas ----------
+$('takeback').onclick=function(){setHand(0);sync()};$('throwgo').onclick=function(){throwHand(0,-1400)};
 var ht=$('hapticstoggle');if(ht){ht.classList.remove('hide');var label=function(){ht.textContent='Touch haptics: '+(haptics?'on':'off');ht.setAttribute('aria-pressed',String(haptics))};label();
  ht.onclick=function(){haptics=!haptics;try{localStorage.setItem('trainPokerHaptics',haptics?'1':'0')}catch(e){}label();buzz(20)}}
-function guide(s){var l=legal(),p=me();if(!p)return '';if(!l){if(s.phase==='lobby'||s.phase==='done')return 'Between hands. Build a stack any time; you throw it on your turn.';
-  return p.folded?'You folded. Watch the table.':s.turn!==null&&s.players[s.turn]?'Waiting for '+s.players[s.turn].name+'. You can stack chips now.':'Dealing\u2026'}
- var t=l.due?'To call, throw '+fmt(l.due)+'.':'Nothing to call: double-tap the felt to check.';
- if(l.raiseAllowed&&l.maxRaise<l.fullMin)t+=' You can only raise by going all in ('+fmt(p.stack)+').';
- else if(l.raiseAllowed)t+=l.due?' To raise, throw more than '+fmt(l.due)+' (at least '+fmt(l.minRaise-p.bet)+').':' To bet, throw at least '+fmt(l.minRaise-p.bet)+'.';
- else if(l.due)t+=' Raising is closed: call or fold.';return t}
 function render(s){
- var game=$('game'),p=me(),inHand=!!(p&&s.phase!=='lobby');game.classList.add('fx-on');$('fxhand').classList.toggle('hide',!p);
- if(!p){hand=[];return}
- var key=s.code+'|'+s.session+'|'+s.hand;if(key!==handKey){var dealing=!!handKey&&!catchingUp&&p.cards.length;handKey=key;foldT=-1;hand=hand.filter(function(){return s.phase==='done'||s.phase==='lobby'});if(dealing){dealT=0;snd('slide',.5);buzz(10)}}
+ var game=$('game'),p=me();game.classList.add('fx-on');$('fxhand').classList.toggle('hide',!p);
+ if(!p){hand=[];sync();return}
+ var key=s.code+'|'+s.session+'|'+s.hand;if(key!==handKey){var dealing=!!handKey&&!catchingUp&&p.cards.length;handKey=key;foldT=-1;hand=[];if(dealing){dealT=0;snd('slide',.5);buzz(10)}}
  if(p.folded&&foldT<0)foldT=catchingUp?1:0;
- var g=guide(s);if($('fxguide').textContent!==g)$('fxguide').textContent=g;$('fxguide').classList.toggle('mine',!!legal());
- var l=legal(),pills='';if(l){if(l.due)pills+='<button type="button" data-v="'+l.due+'">Call '+fmt(l.due)+'</button>';
-  if(l.raiseAllowed&&l.maxRaise>=l.fullMin)pills+='<button type="button" data-v="'+(l.minRaise-p.bet)+'">Min '+(l.due?'raise':'bet')+' '+fmt(l.minRaise-p.bet)+'</button>';
-  if(l.allin)pills+='<button type="button" data-v="'+p.stack+'">All in '+fmt(p.stack)+'</button>'}
- pills+='<button type="button" data-v="clear" class="subtle">Clear</button>';if($('fxpills').innerHTML!==pills)$('fxpills').innerHTML=pills;
- lastS=s;
+ lastS=s;shown='';sync();
 }
 
 // ---------- drawing ----------
@@ -1597,18 +1701,18 @@ function draw(){var s=lastS,p=me(),l=L(),mine=!!legal(),sx=shakeT>0?Math.sin(sha
  rr(2,2,W-4,H-4,22);var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c3a2b');g.addColorStop(1,'#0f2219');ctx.fillStyle=g;ctx.fill();
  if(mine){ctx.save();ctx.shadowColor='#ffd45a';ctx.shadowBlur=18;ctx.strokeStyle='#ffd45a';ctx.lineWidth=3;rr(3,3,W-6,H-6,21);ctx.stroke();ctx.restore()}
  if(!p||!s)return;
- var f=l.felt;ctx.strokeStyle='rgba(255,212,90,.28)';ctx.setLineDash([5,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,f.rx,f.ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
- if(!hand.length)text(mine&&legal().due===0?'Double-tap the felt to check':'Tap chips below to build a bet',f.x,f.y,'500 13px '+F,'rgba(244,238,220,.5)');
+ var f=l.felt;if(!p.folded){ctx.strokeStyle='rgba(255,212,90,.28)';ctx.setLineDash([5,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(f.x,f.y,f.rx,f.ry,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ if(!hand.length&&!p.folded&&p.stack)(mine&&legal().due===0?['Double-tap','to check']:l.side?['Tap chips,','flick up']:['Tap chips below,','then flick them up']).forEach(function(t,i){text(t,f.x,f.y-9+i*18,'600 14px '+F,'rgba(244,238,220,.62)')});
  ripples.forEach(function(r){if(r.t<0)return;var rad=10+r.t*(r.small?40:100);ctx.strokeStyle='rgba(255,233,168,'+Math.max(0,(r.small?.3:1)*(1-r.t/.6))+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(r.x,r.y,rad,rad*.6,0,0,Math.PI*2);ctx.stroke()});
  var hasCards=p.cards.length&&s.phase!=='lobby';
- if(!hasCards)text(s.phase==='lobby'||s.phase==='done'?'Waiting for the next deal':'Not in this hand',W/2,l.cy,'500 15px '+F,'rgba(244,238,220,.55)');
+ if(!hasCards)text('Not in this hand',l.cx,l.cy,'500 15px '+F,'rgba(244,238,220,.55)');
  else if(foldT<1){var e=1-Math.pow(1-dealT,3),dy=(1-e)*-(l.cy+l.ch)+(drag&&drag.kind==='cards'&&drag.moved?Math.min(0,drag.dy):0)-Math.max(0,foldT)*(l.cy+l.ch+40);
   ctx.globalAlpha=1-Math.max(0,foldT);var vis=!cardsHidden||peek;
   for(var k=0;k<2;k++){var c=cardPos(k);drawCard(k,p.cards[k]==='XX'?'':p.cards[k],c.x,c.y+dy,c.rot+(1-e)*(k?-.5:.5),vis?1:open)}ctx.globalAlpha=1;
-  if(drag&&drag.kind==='cards'&&drag.moved&&drag.dy<-110){rr(W/2-80,l.cy-16,160,32,16);ctx.fillStyle='rgba(150,30,25,.92)';ctx.fill();text('Release to fold',W/2,l.cy,'700 14px '+F,'#fff')}}
- else text('Folded \u00b7 watch the table',W/2,l.cy,'500 15px '+F,'rgba(244,238,220,.55)');
+  if(drag&&drag.kind==='cards'&&drag.moved&&drag.dy<-110){rr(l.cx-80,l.cy-16,160,32,16);ctx.fillStyle='rgba(150,30,25,.92)';ctx.fill();text('Let go, then tap Fold',l.cx,l.cy,'700 14px '+F,'#fff')}}
+ else text('Folded',l.cx,l.cy,'600 17px '+F,'rgba(244,238,220,.55)');
  var dragging=drag&&drag.kind==='hand';hand.forEach(function(c,i){var tx=dragging?drag.x:f.x,ty=dragging?drag.y:f.y+8;c.x+=(tx+((i%3)-1)*4-c.x)*.35;c.y+=(ty-c.y)*.35;chip(c,i)});
- if(hand.length)text('Bet '+fmt(sum(hand))+'   \u2191 flick',f.x,f.y-f.ry-14,'800 16px '+F,'#ffe9a8');
+ if(hand.length)text(fmt(sum(hand))+'  \u2191 flick',f.x,f.y-f.ry-13,'800 16px '+F,'#ffe9a8');
  var list=rack();rr(8,l.rackY-58,W-16,96,18);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
  text('Your chips '+fmt(p.stack)+(p.bet?' \u00b7 in front '+fmt(p.bet):''),W/2,l.rackY-44,'700 12px '+F,'#ffd45a');
  list.forEach(function(d,i){var r=rackPt(i,list.length),n=inv[d.v]||0;for(var k=0;k<Math.min(n,7);k++)chip({d:d,x:r.x,y:r.y+8},k);
@@ -1617,18 +1721,18 @@ function draw(){var s=lastS,p=me(),l=L(),mine=!!legal(),sx=shakeT>0?Math.sin(sha
  if(hint){ctx.globalAlpha=Math.min(1,hint.a*2);ctx.font='600 13px '+F;var hw=Math.min(W-30,ctx.measureText(hint.t).width+28);rr(W/2-hw/2,f.y-14,hw,28,14);ctx.fillStyle=hint.bad?'rgba(130,32,24,.94)':'rgba(10,14,12,.9)';ctx.fill();text(hint.t,W/2,f.y,'600 13px '+F,'#fff');ctx.globalAlpha=1}
 }
 function tick(dt){var p=me();
- if(p&&!drag&&!fly.length){if(invTotal()+sum(hand)!==p.stack){hand=sum(hand)<=p.stack?hand:[];inv=nice(p.stack-sum(hand))}}
+ if(p&&!drag&&!fly.length){if(invTotal()+sum(hand)!==p.stack){hand=sum(hand)<=p.stack?hand:[];inv=nice(p.stack-sum(hand));sync()}}
  var red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,k=red?1:Math.min(1,dt*12);
  open+=(openTarget-open)*k;for(var i=0;i<2;i++){peel[i]+=(peelTarget[i]-peel[i])*(red?1:Math.min(1,dt*18));if(peel[i]<.01&&!peelTarget[i])peelPt[i]=peelPt[i]&&drag&&drag.k===i?peelPt[i]:peelPt[i]}
  if(dealT<1)dealT=red?1:Math.min(1,dealT+dt*2.2);if(foldT>=0&&foldT<1)foldT=red?1:Math.min(1,foldT+dt*2.4);
  fly=fly.filter(function(c){c.vy+=500*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a-=dt*1.4;c.ph+=dt*40;return c.a>0&&c.y>-60});
  hand.forEach(function(c){c.wob=(c.wob||0)*Math.exp(-4*dt);c.ph=(c.ph||0)+dt*30});
  ripples=ripples.filter(function(r){r.t+=dt;return r.t<.6});if(hint){hint.a-=dt*.6;if(hint.a<=0)hint=null}shakeT=Math.max(0,shakeT-dt)}
-function resize(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2.5);W=Math.max(280,r.width);H=400;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px'}
-var last=0;function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!document.hidden&&!$('fxhand').classList.contains('hide')){if(Math.abs(cv.getBoundingClientRect().width-W)>1)resize();tick(dt);draw()}requestAnimationFrame(loop)}
+function resize(){var r=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2.5);W=Math.max(280,r.width);H=Math.max(150,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+var last=0;function loop(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;if(!document.hidden&&cv.offsetParent){var box=cv.getBoundingClientRect();if(Math.abs(box.width-W)>1||Math.abs(box.height-H)>1)resize();tick(dt);draw()}requestAnimationFrame(loop)}
 function cover(){openTarget=0;peelTarget=[0,0];drag=null}
 window.addEventListener('blur',cover);document.addEventListener('visibilitychange',cover);
-window.TPPhone={render:render,cover:cover};resize();requestAnimationFrame(loop);if(S())render(S());
+window.TPPhone={render:render,cover:cover,toss:toss,stack:function(n){setHand(n);sync()},knock:function(){var f=L().felt;knock(f.x,f.y,false)}};resize();requestAnimationFrame(loop);if(S())render(S());
 })();
 """
 FX_SCRIPTS={'/fx/table.js':SOUND_FX_JS+TABLE_FX_JS,'/fx/phone.js':SOUND_FX_JS+PHONE_FX_JS}
@@ -1636,6 +1740,8 @@ FX_SCRIPTS={'/fx/table.js':SOUND_FX_JS+TABLE_FX_JS,'/fx/phone.js':SOUND_FX_JS+PH
 
 TABLE=Table()
 STATEFILE=None
+def no_lan_hosts():return []
+LAN_HOSTS=no_lan_hosts  # The Android adapter replaces this with a lookup of the phone's hotspot address.
 def save():
     if STATEFILE:
         tmp=STATEFILE.with_suffix('.tmp')
@@ -1672,6 +1778,14 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:pass
     def js(self,data,status=200):
         self.sendbody(status,jsonbody(data),'application/json; charset=utf-8')
+    def invite_host(self,seated):
+        # The host phone plays at 127.0.0.1, which friends cannot open. The Android app supplies
+        # its hotspot address through LAN_HOSTS; everyone else already used a shareable address.
+        host=self.headers.get('Host','')
+        if seated and re.fullmatch(r'(127\.0\.0\.1|localhost)(:[0-9]{1,5})?',host):
+            found=LAN_HOSTS()
+            if found:return f'{found[0]}:{self.server.server_port}'
+        return host
     def do_GET(self):
         path=urlparse(self.path)
         if path.path=='/':self.sendbody(200,HTML.encode(),'text/html; charset=utf-8')
@@ -1681,12 +1795,15 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:body=jsonbody(TABLE.table_snapshot())
             self.sendbody(200,body,'application/json; charset=utf-8')
         elif path.path in ('/invite','/invite.svg'):
+            # The public table page needs shared mode; a seated player may always invite friends.
+            token=parse_qs(path.query).get('token',[''])[0]
             with LOCK:
-                if not TABLE.settings.get('sharedTable',False) or not TABLE.players:
+                seated=bool(token) and any(secrets.compare_digest(p['token'],token) for p in TABLE.players)
+                if not TABLE.players or not (seated or TABLE.settings.get('sharedTable',False)):
                     self.js({'error':'Ask the host to enable shared table mode after joining.'},403);return
                 code=TABLE.code
             try:
-                url=join_url_from_host(self.headers.get('Host',''),code)
+                url=join_url_from_host(self.invite_host(seated),code)
                 if (urlparse(url).port or 80)!=self.server.server_port:raise ValueError('Use the host IPv4 address and correct game port.')
                 if path.path=='/invite':self.js(dict(joinUrl=url,qrUrl='/invite.svg'))
                 else:self.sendbody(200,qr_svg(url).encode(),'image/svg+xml; charset=utf-8')
@@ -1809,7 +1926,7 @@ def main():
                         TABLE.__dict__.clear();TABLE.__dict__.update(old)
                         print('Timer/save error:',repr(e),flush=True)
     threading.Thread(target=tick,daemon=True).start()
-    print('\nTRAIN POKER • v7 • Offline LAN • Virtual chips only')
+    print('\nTRAIN POKER • v8 • Offline LAN • Virtual chips only')
     print(f'Host browser: http://127.0.0.1:{args.port}')
     print('Optional shared display: add /table to the hotspot game address.')
     print(f'Friends on your hotspot: use the Router/Gateway IP in their Wi-Fi settings + :{args.port}.')

@@ -1,9 +1,9 @@
 name: Train Poker release APK
 # Builds the host APK and attaches it to a GitHub Release.
 # Triggers: publishing a release, pushing a v* tag, or running it by hand with a tag.
-# Signing: if the TP_KEYSTORE_B64 / TP_KEYSTORE_PASSWORD / TP_KEY_ALIAS / TP_KEY_PASSWORD
-# secrets exist, every release uses that stable key (installs update in place).
-# Without them the APK is signed with this runner's throwaway debug key.
+# Signing: needs the TP_KEYSTORE_B64 and TP_KEYSTORE_PASSWORD secrets (scripts/setup_signing.sh makes them).
+# Installed apps offer the newest release by themselves, and Android accepts it only with the same key,
+# so a release without the key, or with the wrong version inside, is refused here instead of on phones.
 on:
   release:
     types: [published]
@@ -28,6 +28,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+      - name: Is this safe to offer as an update?
+        env:
+          HAVE_KEY: ${{ secrets.TP_KEYSTORE_B64 != '' && secrets.TP_KEYSTORE_PASSWORD != '' }}
+        run: |
+          version=$(sed -n "s/.*'pokerVersionName') ?: '\([^']*\)'.*/\1/p" app/build.gradle)
+          if [ "$HAVE_KEY" != true ]; then
+            echo "::error::No signing key. On your computer run: bash scripts/setup_signing.sh  Then re-run this workflow."; exit 1
+          fi
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG but the app says $version. Use the tag v$version, or bump versionName and versionCode in app/build.gradle."; exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -46,25 +57,20 @@ jobs:
           PYTHONPATH=. python tests/test_train_poker.py
           node tests/test_browser_flow.cjs
           PYTHONPATH=app/src/main/python python tests/test_android_bridge.py
-      - name: Signing key (optional)
+      - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.TP_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.TP_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.TP_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.TP_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            {
-              echo "TP_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
-              echo "TP_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-              echo "TP_KEY_ALIAS=$KEY_ALIAS"
-              echo "TP_KEY_PASSWORD=$KEY_PASSWORD"
-            } >> "$GITHUB_ENV"
-            echo "SIGNING=stable release key" >> "$GITHUB_ENV"
-          else
-            echo "SIGNING=temporary CI key (uninstall older versions before installing)" >> "$GITHUB_ENV"
-          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          {
+            echo "TP_KEYSTORE_FILE=$RUNNER_TEMP/release.p12"
+            echo "TP_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "TP_KEY_ALIAS=$KEY_ALIAS"
+            echo "TP_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
       - name: Build APKs (one per CPU family, smallest download first)
         env:
           TRAIN_POKER_BUILD_PYTHON: python3.11
@@ -90,11 +96,14 @@ jobs:
 
           **Which file?** Almost every Android phone from 2017 on: \`TrainPoker-${TAG}-arm64-v8a.apk\`. Very old or very cheap phones: \`armeabi-v7a\`.
 
-          1. Download the APK on the host phone (about 20 MB, the only time internet is needed) and open it. Allow installs from your browser or file manager if asked.
-          2. Updating from v6 or a build signed with another key? Android will refuse to install over it: uninstall the old Train Poker first (this clears its saved table).
-          3. Turn on the hotspot, open Train Poker, tap **Host game**, then **Play on this phone**. Friends join the hotspot and scan the QR.
+          **Already have version 8 or newer?** Open Train Poker with internet on and tap **Update**. Nothing to download here.
 
-          Signed with: ${SIGNING}. Checksums in SHA256SUMS, certificate in SIGNATURE.txt.
+          **First install, or coming from version 7 or older:**
+          1. Have an older Train Poker? Uninstall it first, just this once (it was signed with a temporary key; its saved table is cleared).
+          2. Download the APK on the host phone (about 20 MB) and open it. Allow installs from your browser if asked.
+          3. Open Train Poker, turn on the hotspot, tap **Host game**, then **Play on this phone**. Friends join the hotspot and scan the QR.
+
+          Checksums are in SHA256SUMS, the signing certificate in SIGNATURE.txt.
           NOTES
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Train Poker $TAG" --notes-file notes.md
           gh release upload "$TAG" dist/*.apk dist/SHA256SUMS dist/SIGNATURE.txt --clobber

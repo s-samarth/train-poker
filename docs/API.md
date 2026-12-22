@@ -12,13 +12,16 @@ All routes live in `Handler` in `train_poker.py`. Every response carries
 | `/table` | Center display UI (`TABLE_HTML`), read-only |
 | `/state?token=…` | Seat-specific snapshot: own cards, legal actions, public board, logs, ledger. Others' cards are `XX` until a contested showdown. Also marks the token as seen (online) |
 | `/table/state` | Sanitised public snapshot: public seats, board, turn, phase, result, action events. No tokens, recovery keys, deck, legal actions or join code. Folded hands stay hidden |
-| `/invite` | `{joinUrl, qrUrl}` for the center display's Show invite |
+| `/invite` | `{joinUrl, qrUrl}` for the center display's Show invite and the phone lobby (`?token=…`) |
 | `/invite.svg` | The join QR as SVG |
 | `/fx/table.js`, `/fx/phone.js` | Animation and sound scripts for the center display and phones (`text/javascript`), served from the engine file |
 
-`/invite` and `/invite.svg` return 403 unless the host has enabled shared-table
-mode and at least one player is seated, and 400 unless the request's Host header
-is a private IPv4 on the server's actual port.
+`/invite` and `/invite.svg` answer when shared-table mode is on and someone is
+seated, or when `?token=` belongs to a seated player; otherwise 403. The address in
+the link is the request's Host header, which must be a private IPv4 on the server's
+actual port (else 400). One exception: the host phone plays at `127.0.0.1`, so for a
+seated player there the server uses the hotspot address from `LAN_HOSTS()`, which
+the Android adapter supplies. The link never contains the token.
 
 ## POST routes
 
