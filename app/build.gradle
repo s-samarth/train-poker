@@ -10,8 +10,12 @@ android {
         applicationId 'com.trainpoker.host'
         minSdk 24
         targetSdk 35
-        versionCode 5
-        versionName '7.2'
+        // The release tag must equal versionName, and versionCode must go up every release.
+        // Tests override these to build an "old" and a "new" app from the same code.
+        versionCode((project.findProperty('pokerVersionCode') ?: '6').toString().toInteger())
+        versionName((project.findProperty('pokerVersionName') ?: '8.0.0').toString())
+        resValue 'string', 'update_api', (project.findProperty('pokerUpdateApi') ?: 'https://api.github.com/repos/s-samarth/train-poker/releases/latest').toString()
+        resValue 'string', 'release_page', 'https://github.com/s-samarth/train-poker/releases/latest'
         ndk { abiFilters.addAll((project.findProperty('pokerAbis') ?: 'arm64-v8a,armeabi-v7a,x86_64').toString().split(',') as List) }
     }
     // Release signing comes only from CI secrets (never from the repository). Without them a
@@ -22,8 +26,8 @@ android {
             if (ks) {
                 storeFile file(ks)
                 storePassword System.getenv('TP_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('TP_KEY_ALIAS')
-                keyPassword System.getenv('TP_KEY_PASSWORD')
+                keyAlias(System.getenv('TP_KEY_ALIAS') ?: 'trainpoker')
+                keyPassword(System.getenv('TP_KEY_PASSWORD') ?: System.getenv('TP_KEYSTORE_PASSWORD'))
             }
         }
     }

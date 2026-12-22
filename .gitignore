@@ -19,3 +19,5 @@ train_poker_state*.tmp
 # Private notes (strategy, personas, plans) live in s-samarth/train-poker-private,
 # cloned here as private/. This repository is public: never commit them.
 private/
+*.p12
+*.pem

@@ -7,27 +7,49 @@ Android host screen ([ANDROID.md](ANDROID.md)). Flows that use them are in
 ## Principle
 Look up, not down. The interface should disappear into the social game. Make state recognizable in one glance and actual moves feel physical. No excessive celebrations or distracting chrome.
 
-## Phone
-Dark green felt and cream cards with distinct red and black suits. Gold indicates active turn, confirmed all-in and pot/winner. Muted status for fold, disconnected, sitting out; text labels supplement color. Sticky turn label and last action, large chips and tactile controls, exact legal range and increment shortcuts, explicit all-in confirmation. Private cards initially backs; reveal intentionally with stable Show/Hide toggle or press-and-hold button. Cover on release, cancel, pointer capture loss, blur, hidden page, fold or next hand. Toggle is independently accessible to keyboard users. Shared mode has larger private cards and no public table or alternate full-table button. Phone-only compact handheld remains a personal preference. Host-only table mode controls stay accessible; display switching doesn't reset a hand.
+## Phone (v8): one screen, no scrolling
+The job: a friend glances down, knows if it is their turn and what it costs, acts
+with one thumb, and looks back up at the table. So each moment of the game is
+**one screen that fills the visible phone exactly**. Pattern references:
+Jackbox controllers (one task per screen), GGPoker and PokerStars mobile (Fold /
+Call / Raise in a fixed bottom row), and a till keypad for amounts.
+
+| Moment | Class on `#game` | What fills the screen |
+|---|---|---|
+| Your hand | `focus` (+ `myturn`, `stacked`, `nocards`) | Strip, your cards and chips, guide line, action row, peek row |
+| Lobby, result, sitting out | `rest` | Strip, one summary (join QR or result and chips), the one next button |
+| Everything else | `menu` | An ordinary scrolling page: invite, seat and host controls, preferences, records |
+
+Rules that keep it that way:
+- `focus` and `rest` are `position:fixed; inset:0` columns. Only the canvas (or the
+  result list) flexes. Every bar has a fixed height and is always reserved, so
+  nothing moves under a thumb when the turn changes.
+- The **turn strip** is solid gold with dark text on your turn: visible from the
+  corner of an eye with the phone flat on the table. It carries whose turn, the
+  amount to call and the last action. Sound and Menu sit beside it.
+- **Action row**: Fold (two taps) · Check / Call N · Bet / Raise. When it is not your
+  turn the same space says what is happening and what it costs so far. When you
+  stack chips by hand it becomes **Take back** · **Throw · Raise to 120**, naming what
+  the pile would do, or what is missing ("20 more to raise").
+- **Peek row**: big gold **Hold to peek** under the thumb, small **Show cards** beside it.
+- **Raise sheet**: own number pad (the phone keyboard would cover the game), − / +
+  one big blind, Min, ½ pot, Pot, All in. It opens on the legal minimum. The
+  confirm button repeats the exact move and turns red for all in. **Stack chips to
+  flick** puts that amount on the felt as chips instead.
+- One wording for amounts everywhere: "20 to call. Raise to 40 or more."
+- Without an iPad a compact band above the cards shows everyone's chips and bets, the
+  pot and the board. On a short screen cards and bet circle sit side by side;
+  sideways, the canvas is on the left and the buttons on the right.
+- Smallest supported visible area: 360x553 and 740x340. `tests/test_phone_fit.cjs`
+  fails if anything scrolls, leaves the screen, is cut off or gets too small to tap.
+
+Dark green felt and cream cards with distinct red and black suits. Gold means your
+turn, green the ordinary next step, red fold or all in; text always supplements
+colour. Cards start face down and cover themselves on release, cancel, blur, hidden
+page, fold and new hand.
 
 ## Center display
 Public board, large pot, distinct seat names and stack, dealer and blind role, turn marker, confirmed action. Optional offline QR via explicit Show invite; central display consumes no player seat. At showdown reveal eligible hole cards sequentially, clearly identify winners and net winnings; represent actual payouts/refunds, don't invent a winner. Center is read-only; all moves stay on phones.
-
-## v7.1 phone screens
-- **Play screen** (you are dealt into the current hand): turn bar, your cards,
-  chips and action panel. A bar pinned to the bottom of the screen, under the
-  thumb, holds a large gold **Hold to peek** in the middle, **Show cards** on
-  the left and **Fold** on the right. Fold needs two taps ("Tap again to fold")
-  because it sits next to Peek, and is enabled only on your turn. **Menu** in
-  the top row shows the rest of the page for this hand (host display switch,
-  history, settings); **Back to game** returns.
-- **Results screen** (between hands): winner bar, then the result and the dealer
-  prompt, then everything else. The next dealer sees a gold **You're the
-  dealer** box with **Deal the cards**, plus the turn sound and a vibration if
-  enabled; everyone else sees "Waiting for NAME to deal."
-- Phone cards are about 12% smaller than in v7.0 so the play screen fits.
-- Center display: seat names and chip amounts are larger (22/20 px plates,
-  17 px bet and pot labels); card size unchanged.
 
 ## v7 phone hand (canvas)
 Pattern reference: a physical card table, like the card squeeze in live-dealer
@@ -36,20 +58,20 @@ baccarat, plus Tinder-style swipe to discard. Cards lie face down on the felt.
   the fold to show the index. Let go and it drops face down. Haptic tick when
   the index first shows. Show/Hide and Hold to peek stay as alternatives.
 - **Bet:** tap rack chips (realistic colours, each with its value) to build a
-  stack, tap the stack to take the top chip off, or type an amount and tap
-  **Pick chips** to have the chips chosen for you. Pills: **Call N**, **Min raise N**,
-  **All in N**, **Clear**. Flick the stack up (or tap **Throw**) to throw it.
-- **Check:** double-tap the felt (knock), with a double haptic pulse.
-- **Fold:** swipe the cards up, then tap **Fold** to confirm (the swipe only
-  arms it), or tap **Fold** twice.
-- **Scrolling:** a finger on empty felt or the rack gap scrolls the page;
-  only touches that start on your cards, a rack chip or your stacked bet are
-  kept for gestures (`touch-action: pan-y` plus a `touchstart` hit test).
-- **Guide line** above the felt, always in plain numbers: "To call, throw 20. To
-  raise, throw more than 20 (at least 40)." A throw that is too small for a
-  raise and not a call is refused on the phone with that hint; nothing is sent.
-- Haptics: Android browsers only (iPhone Safari has no vibration API); toggle
-  **Touch haptics** in Preferences.
+  stack, tap the stack to take the top chip off, flick it up to throw it. The
+  Call and Raise buttons throw the same chips, so both ways feel the same.
+- **Check:** double-tap the felt (knock), with a double haptic pulse, or tap Check.
+- **Fold:** tap **Fold** twice, or swipe the cards up (arms it) and tap **Fold**.
+- A throw that is too small is refused on the phone with the reason; nothing is sent.
+- The canvas takes the height the page gives it (`L()` picks the layout) and keeps
+  every touch (`touch-action: none`), which is safe because nothing scrolls.
+- Haptics: Android browsers only (iPhone Safari has no vibration API). **Buzz on my
+  turn** and **Touch haptics** are in the menu, both on by default.
+
+## Android host app
+One column, one obvious next step. Before hosting: **1. Turn on your hotspot**,
+**2. Host game**. While hosting: **Play on this phone**, then the join QR, already on
+screen. A gold **Update to version N** button appears only when there is one.
 
 ## v7 center display (canvas)
 A felt seen from above: deck at the dealer's spot, a muck pile opposite, D/SB/BB

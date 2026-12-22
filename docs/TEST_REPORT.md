@@ -65,3 +65,30 @@ Run in a Linux cloud container (Python 3.13, Node 22, headless Chromium via Play
   from empty felt, the rack area and the turn bar; touches on cards and on a
   stacked bet do not scroll; swiping the cards up arms Fold without folding;
   tapping Fold then folds. No page errors. Not verified on a real phone.
+
+## v8.0 verification (2026-12-22)
+
+Run in a Linux cloud container (headless Chromium, Android 11 emulator without
+hardware acceleration) and in GitHub Actions. No physical device.
+
+- PASS the poker engine (`class Table`) is identical to v7.2 when compared as parsed code.
+- PASS 19 engine + HTTP tests, 4 bridge tests, 2 QR tests, engine copies identical,
+  `VerifyJoinQr`, `VerifyUpdate` (version order, file choice, checksum rule, hotspot address).
+- PASS browser-script flow, now also: menu, number pad, throw wording, invite for seated
+  players only, a stale tap resent safely and refused when the table really changed.
+- PASS `test_phone_fit.cjs`: lobby, hand, raise sheet, stacked chips, flop and result fit
+  375x553, 360x620, 390x664, 412x730, 430x760 and 740x340, with and without an iPad.
+- PASS `setup_signing.sh` against a stand-in for GitHub: Java and `apksigner` accept the
+  key, a second run keeps it, a missing backup is not replaced.
+- PASS in-app update on an Android 11 emulator (`test_android_update.py`): silent while a
+  release has no files, damaged file refused, wrong signing key refused with the reason,
+  **Later**, then 7.9.0 to 8.0.0 in place with the saved table kept. Hosting, table code
+  and QR address worked in the same run. The `update` CI job repeats both on Android 14.
+- PASS six simulated phones and a table display play a full game against the installed app
+  over adb (`test_android_emulator.py`), with stop, restart, screen off and force-stop
+  keeping the same table. First real run: earlier versions of this harness tested a server
+  on the computer instead (BUILD_LOG FM#19).
+- PASS a tap right after a flick: 0 of 46 lost (15 of 17 before the fix, BUILD_LOG FM#18).
+- NOT VERIFIED: a physical Android phone, iPhone or iPad; the update from the real GitHub
+  release with the real key (first possible with the release after v8.0.0); phone makers'
+  own install screens; hotspot address choice on real hotspots.

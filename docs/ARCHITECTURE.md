@@ -12,7 +12,8 @@
 | Phone FX hand | `train_poker.py` `PHONE_FX_JS` + `SOUND_FX_JS` → `/fx/phone.js` | Canvas hand on phones: corner peek, chip rack, flick to throw, knock to check, swipe to fold, haptics |
 | HTTP server | `train_poker.py` `Handler`, `LANServer`, `main()` | Routes, locking, rollback, persistence, CLI |
 | Android adapter | `app/src/main/python/engine_bridge.py` | Starts/stops the engine inside the app, loads and migrates saved state |
-| Android host app | `app/src/main/java/com/trainpoker/host/` | `MainActivity` (UI, addresses, QR), `HostService` (foreground service), `JoinInvite` (native invite URL) |
+| Android host app | `app/src/main/java/com/trainpoker/host/` | `MainActivity` (screen), `Ui` (widgets, QR image), `HostService` (foreground service), `JoinInvite` (native invite URL), `LanAddresses` (hotspot address) |
+| App updater | same folder | `UpdateFlow` (prompts), `UpdateClient` (GitHub Releases), `Release` (version and file choice), `UpdateInstaller` (checks and Android install) |
 | Engine copy | `app/src/main/python/train_poker.py` | Byte-identical copy of the root engine, kept in sync by `scripts/sync_engine.py` |
 
 The engine is one standard-library file on purpose; see [DECISIONS.md](DECISIONS.md) D1.
@@ -53,13 +54,28 @@ Two ways to host, same engine:
 The host phone and every guest talk plain HTTP on the LAN. There is no internet
 backend, CDN, lobby server or WebSocket. Guests install nothing.
 
+There is one internet call in the whole product: the Android app asks GitHub for the
+newest release (DECISIONS D21). The game never depends on it.
+
+## App update
+
+`UpdateFlow.check()` runs when the app opens and is not hosting. `UpdateClient.latest()`
+reads `releases/latest`; `Release.choose()` returns an update only if the tag is a
+higher version, there is an APK for this phone's processor, and `SHA256SUMS` lists it.
+After **Update**: download to the app's cache, compare the checksum,
+`UpdateInstaller.problem()` compares package, version code and signing certificate,
+then a `PackageInstaller` session hands the file to Android, which asks the person and
+checks the signature again. App data is untouched.
+
 ## Concurrency and consistency
 
 - One reentrant global `LOCK` guards every read and mutation of the single `TABLE`.
 - Every POST deep-copies the table, applies the change, and restores the copy if
   anything raises, so a failed action never leaves half-applied state.
 - Actions carry the seat token and the table revision (`dirty`). A stale or
-  duplicate revision is rejected, which also serialises concurrent clicks.
+  duplicate revision is rejected, which also serialises concurrent clicks. The phone
+  then refetches and resends once, only if `situation()` (hand, turn, board, legal
+  amounts, own stack) is identical.
 - Clients poll: phones every 700 ms, the center display every 500 ms. The timer
   thread handles turn timeouts, reconnect pauses and reset-vote expiry.
 - Every state change that bumps `dirty` is saved: JSON to a temp file, `fsync`,
@@ -77,7 +93,10 @@ code, never a player token or recovery key:
   RFC 1918 addresses (10/8, 172.16/12, 192.168/16), port fixed at 8765.
 - **Web (`/invite`, center display):** `join_url_from_host` builds the URL from
   the request's Host header. Also accepts link-local 169.254/16 and CGNAT
-  100.64/10. Served only when shared-table mode is on and someone has joined.
+  100.64/10. Served when shared-table mode is on, or to a seated player.
+- **Host's own page:** opened at 127.0.0.1, so its Host header is useless to
+  friends. `engine_bridge.lan_hosts()` calls `LanAddresses.joined()` in Java at
+  request time (the hotspot may be turned on after hosting starts).
 
 ## Deployment limits
 
