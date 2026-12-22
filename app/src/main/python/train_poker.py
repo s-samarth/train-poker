@@ -903,6 +903,9 @@ function waitText(s){const p=s.players[s.me],turn=s.turn!=null?s.players[s.turn]
  return turn.name+' is deciding. '+(owe?fmt(Math.min(owe,p.stack))+' to call so far.':'Nothing to call so far.')}
 function toss(amount){if(amount>0&&typeof TPPhone!=='undefined')TPPhone.toss(amount)}
 function disarmFold(){foldArmed=false;clearTimeout(foldTimer);$('foldnear').classList.remove('armed');setText('foldnear','Fold')}
+// Nothing scrolls while playing, so never let the browser start a scroll: after a flick, Chrome thinks the page
+// is still gliding and swallows the next tap on a button.
+if($('game').addEventListener)$('game').addEventListener('touchmove',e=>{if(e.cancelable&&$('game').classList.contains('focus'))e.preventDefault()},{passive:false});
 $('foldnear').onclick=()=>{if(!myLegal())return;if(!foldArmed){foldArmed=true;$('foldnear').classList.add('armed');setText('foldnear','Tap again to fold');clearTimeout(foldTimer);foldTimer=setTimeout(disarmFold,2500);return}disarmFold();return send('fold')};
 $('mainbtn').onclick=()=>{const l=myLegal();if(!l||busy)return;if(l.due){toss(l.due);return send('call')}if(typeof TPPhone!=='undefined')TPPhone.knock();return send('check')};
 $('raisebtn').onclick=()=>{const l=myLegal();if(!l?.raiseAllowed)return;raiseOpen=true;setRaise(onlyAllIn(l)?l.maxRaise:l.minRaise)};
@@ -954,7 +957,7 @@ function renderTurn(s){
  else if(s.paused){label='Paused';kind='wait';message='Waiting for players to reconnect'}
  else if(s.voided){label='Hand cancelled';kind='wait';message='All bets returned'}
  else if(s.phase==='done'){kind='win';label=winning.length?'Winner'+(winning.length>1?'s: ':': ')+winning.map(r=>r.name).join(', '):'Hand complete';message=winning.map(r=>r.hand).filter((x,i,a)=>a.indexOf(x)===i).join(' | ')+(e?' · Last: '+eventText(e):'')}
- else if(mine){kind='mine';label='YOUR TURN'+(s.legal?.due?' · '+fmt(s.legal.due)+' to call':' · check or bet')}
+ else if(mine){kind='mine';label='YOUR TURN'+(s.legal?.due?' · '+fmt(s.legal.due)+' to call':' · 0 to call')}
  else if(s.turn!==null)label=s.players[s.turn].name+"'s turn";
  else label='Dealing…';
  if(!message)message='Cards dealt · '+(s.players.find(p=>p.dealer)?.name||'')+' is dealer';

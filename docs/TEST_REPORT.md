@@ -80,8 +80,11 @@ hardware acceleration) and in GitHub Actions. No physical device.
   375x553, 360x620, 390x664, 412x730, 430x760 and 740x340, with and without an iPad.
 - PASS `setup_signing.sh` against a stand-in for GitHub: Java and `apksigner` accept the
   key, a second run keeps it, a missing backup is not replaced.
-- In-app update on real Android (`test_android_update.py`): runs in CI on every pull
-  request; see the `update` job of the pull request that merged v8.
+- PASS in-app update on an Android 11 emulator (`test_android_update.py`): silent while a
+  release has no files, damaged file refused, wrong signing key refused with the reason,
+  **Later**, then 7.9.0 to 8.0.0 in place with the saved table kept. Hosting, table code
+  and QR address worked in the same run. The `update` CI job repeats it on Android 14.
+- PASS a tap right after a flick: 0 of 46 lost (15 of 17 before the fix, BUILD_LOG FM#18).
 - NOT VERIFIED: a physical Android phone, iPhone or iPad; the update from the real GitHub
   release with the real key (first possible with the release after v8.0.0); phone makers'
   own install screens; hotspot address choice on real hotspots.

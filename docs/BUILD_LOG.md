@@ -130,3 +130,10 @@ A release without signing secrets used to succeed with a random key. Phones woul
 offer an update that Android always refuses. **Fix:** the release workflow stops first
 (D22), and the app explains a key mismatch instead of failing silently.
 FM#14's scroll workaround is gone: nothing scrolls, so the canvas keeps every touch.
+
+### FM#18: the tap after a flick did nothing
+Right after a swipe Chrome believes the page is still gliding, so it uses the next tap to
+stop the glide and sends no `click`: finger down and up arrive, the button does nothing. In
+a stress run 15 of 17 taps right after a flick were lost. It looked like a flaky test at
+first. **Fix:** on the play screen `touchmove` is cancelled, so no glide ever starts (0 of
+46 lost). **Lesson:** log what the page received before calling a UI test flaky.

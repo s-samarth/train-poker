@@ -39,11 +39,15 @@ async function play(browser,shared){
    else{await p.tap('#raisekeys [data-k="close"]');await p.tap('#mainbtn')}
    await host.waitForFunction(id=>(state.actionEvents.at(-1)?.id||0)>id,events)}
   await fits('flop');
-  // A drag anywhere on the play screen must not move the page.
-  const p=phones[2],touch=await p.context().newCDPSession(p),at=(type,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:20,y}]});
+  // A flick must not move the page, nor swallow the tap that follows it (BUILD_LOG FM#18): the loop below taps this phone next.
+  const p=phones[(await now()).turn];await p.waitForFunction(()=>myLegal()&&!busy);const touch=await p.context().newCDPSession(p),at=(type,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:20,y}]});
   await at('touchStart',420);for(let y=400;y>100;y-=40)await at('touchMove',y);await at('touchEnd');assert.equal(await p.evaluate(()=>scrollY+visualViewport.pageTop),0);
   for(let n=0;n<60&&(await now()).phase!=='done';n++){const s=await now(),q=phones[s.turn];await q.waitForFunction(()=>myLegal()&&!busy);await q.tap('#mainbtn');await host.waitForFunction(r=>state.revision>r,s.revision)}
   await fits('result');assert.deepEqual(errors,[]);console.log('PASS '+label+': lobby, hand, raise sheet, stacked chips, flop and result fit '+SIZES.map(s=>s.join('x')).join(', '));
+ }catch(e){
+  // Say what every phone was showing, so a failure in CI can be understood without a rerun.
+  for(const [i,p] of phones.entries())console.error(label,SIZES[i].join('x'),await p.evaluate(()=>({turn:state?.turn,me:state?.me,rev:state?.revision,phase:state?.phase,busy,online,error:document.getElementById('error').textContent,main:document.getElementById('mainbtn').textContent,classes:document.getElementById('game').className})).catch(x=>x.message));
+  throw e;
  }finally{server.kill();for(const p of phones)await p.context().close().catch(()=>{});fs.rmSync(dir,{recursive:true,force:true})}}
 (async()=>{const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  for(const r of await Promise.allSettled([play(browser,true),play(browser,false)]))if(r.status==='rejected'){console.error(r.reason.stack);process.exitCode=1}
